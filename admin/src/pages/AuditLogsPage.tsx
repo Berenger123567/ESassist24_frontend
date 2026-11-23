@@ -4,6 +4,10 @@ import { ApiError } from '../lib/api/client'
 import { listAuditLogs } from '../features/session/session-api'
 import type { AuditLogPage } from '../features/session/session-api'
 
+function strVal(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
 function resultTone(result: string): string {
   return result === 'SUCCESS' ? 'verified' : 'refused'
 }
@@ -136,17 +140,15 @@ export function AuditLogsPage() {
                       <td>
                         <code style={{ fontSize: 11 }}>{log.action}</code>
                       </td>
-                      <td className="vf-phone">{log.actorRole ?? '\u2014'}</td>
-                      <td className="vf-phone">
-                        {log.targetType ? `${log.targetType}` : '\u2014'}
-                      </td>
+                      <td className="vf-phone">{strVal(log.actorRole) || '\u2014'}</td>
+                      <td className="vf-phone">{strVal(log.targetType) || '\u2014'}</td>
                       <td>
                         <span className={`status-badge status-badge--${tone}`}>
                           <Icon size={12} aria-hidden="true" />
                           {log.result}
                         </span>
                       </td>
-                      <td className="vf-date">{log.ip ?? '\u2014'}</td>
+                      <td className="vf-date">{strVal(log.ip) || '\u2014'}</td>
                     </tr>
                   )
                 })}
@@ -161,7 +163,7 @@ export function AuditLogsPage() {
           type="button"
           className="btn btn--outline"
           style={{ marginTop: 12 }}
-          onClick={() => load(page.nextCursor ?? undefined)}
+          onClick={() => load(strVal(page.nextCursor) || undefined)}
         >
           Charger la suite
         </button>

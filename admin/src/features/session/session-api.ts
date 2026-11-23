@@ -171,7 +171,10 @@ export async function submitVerificationDecision(
   const { data } = await api.POST('/api/v1/admin/verifications/{id}/decision', {
     params: {
       path: { id },
-      header: { 'Idempotency-Key': idempotencyKey },
+      header: {
+        'Idempotency-Key': idempotencyKey,
+        'idempotency-key': idempotencyKey,
+      },
     },
     body,
   })
@@ -182,7 +185,10 @@ export async function getAdminDocumentViewUrl(id: string): Promise<{ viewUrl: st
   const { data } = await api.GET('/api/v1/admin/documents/{id}/view-url', {
     params: { path: { id } },
   })
-  return data ?? emptyResponse()
+  if (!data || typeof data.viewUrl !== 'string' || typeof data.expiresInSeconds !== 'number') {
+    emptyResponse()
+  }
+  return { viewUrl: data.viewUrl, expiresInSeconds: data.expiresInSeconds }
 }
 
 export async function listAuditLogs(params?: {

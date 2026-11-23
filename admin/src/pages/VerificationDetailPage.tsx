@@ -4,15 +4,12 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
-  RefreshCw,
-  ShieldAlert,
   ShieldCheck,
-  XCircle,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ApiError, createIdempotencyKey, idempotencyHeaders } from '../lib/api/client'
+import { ApiError, createIdempotencyKey } from '../lib/api/client'
 import {
   getAdminDocumentViewUrl,
   getVerificationDetail,
@@ -20,7 +17,6 @@ import {
 } from '../features/session/session-api'
 import type {
   VerificationDetail,
-  VerificationDocument,
   VerificationDecision,
 } from '../features/session/session-api'
 

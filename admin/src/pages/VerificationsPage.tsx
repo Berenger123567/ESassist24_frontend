@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   RefreshCw,

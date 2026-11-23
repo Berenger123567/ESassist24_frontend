@@ -32,7 +32,6 @@ export function ProfilProPage() {
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
 
   // Chargement initial : spécialités + profil existant
   useEffect(() => {
@@ -104,7 +103,6 @@ export function ProfilProPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
-    setSaved(false)
 
     const years = parseInt(experienceYears, 10)
     if (!experienceYears || isNaN(years) || years < 0 || years > 60) {
@@ -128,7 +126,6 @@ export function ProfilProPage() {
         experienceYears: years,
         bio: bio.trim() || undefined,
       })
-      setSaved(true)
       navigate('/app/dossier', { replace: true })
     } catch (cause) {
       setError(errorMessage(cause))

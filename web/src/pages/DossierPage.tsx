@@ -152,7 +152,7 @@ export function DossierPage() {
                 {profile.bio ? (
                   <div>
                     <dt>Bio</dt>
-                    <dd>{typeof me?.bio === 'string' ? me.bio : ''}</dd>
+                    <dd>{typeof profile.bio === 'string' ? profile.bio : ''}</dd>
                   </div>
                 ) : null}
               </dl>
