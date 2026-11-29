@@ -107,12 +107,45 @@ export async function listZones(query: string): Promise<Zone[]> {
   return zones
 }
 
+export type LegalDocumentType = components['schemas']['LegalDocumentResponseDto']['type']
+export type LegalDocument = components['schemas']['LegalDocumentResponseDto']
+export type LegalConsentItem = components['schemas']['LegalConsentItemDto']
+export type LegalConsent = components['schemas']['LegalConsentResponseDto']
+export type DataRequest = components['schemas']['DataRequestResponseDto']
+export type DataRequestInput = components['schemas']['CreateDataRequestDto']
+
+export const LEGAL_DOCUMENT_TYPES: LegalDocumentType[] = ['TERMS', 'PRIVACY', 'GEO_CONSENT']
+
+export async function getLatestLegalDocument(type: LegalDocumentType): Promise<LegalDocument> {
+  const { data } = await api.GET('/api/v1/legal/documents/{type}/latest', {
+    params: { path: { type } },
+  })
+  return data ?? emptyResponse()
+}
+
+export async function acceptLegalConsents(documents: LegalConsentItem[]): Promise<LegalConsent[]> {
+  const { data } = await api.POST('/api/v1/legal/consents', { body: { documents } })
+  return data ?? []
+}
+
+export async function listMyLegalConsents(): Promise<LegalConsent[]> {
+  const { data } = await api.GET('/api/v1/legal/consents/mine', {})
+  return data ?? []
+}
+
+export async function createDataRequest(input: DataRequestInput): Promise<DataRequest> {
+  const { data } = await api.POST('/api/v1/me/data-requests', { body: input })
+  return data ?? emptyResponse()
+}
+
 // ─── Étape 2 — Dossier professionnel ────────────────────────────────────────
 
 export type Specialty = components['schemas']['SpecialtyDto']
 export type ProfessionalProfile = components['schemas']['ProfessionalProfileResponseDto']
 export type DocumentDto = components['schemas']['DocumentDto']
 export type DocumentUploadUrl = components['schemas']['DocumentUploadUrlResponseDto']
+export type CertificationSummary = components['schemas']['CertificationSummaryDto']
+export type ExpiringDocument = components['schemas']['ExpiringDocumentDto']
 export type DocumentType = components['schemas']['CreateDocumentUploadUrlDto']['type']
 export type DocumentContentType = components['schemas']['CreateDocumentUploadUrlDto']['contentType']
 
@@ -168,19 +201,86 @@ export async function uploadDocumentFile(
   uploadUrl: string,
   file: File,
   contentType: string,
+  onProgress?: (percent: number) => void,
+  method = 'PUT',
 ): Promise<void> {
-  const response = await fetch(resolveApiUrl(uploadUrl), {
-    method: 'PUT',
-    headers: { 'Content-Type': contentType },
-    body: file,
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method, resolveApiUrl(uploadUrl))
+
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return
+      onProgress?.(Math.min(100, Math.round((event.loaded / event.total) * 100)))
+    }
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress?.(100)
+        resolve()
+        return
+      }
+      reject(new ApiError('Le téléversement a échoué. Réessayez.', 'UPLOAD_FAILED', xhr.status))
+    }
+
+    xhr.onerror = () => {
+      reject(new ApiError('Le téléversement a échoué. Réessayez.', 'UPLOAD_FAILED', 0))
+    }
+
+    xhr.onabort = () => {
+      reject(new ApiError('Le téléversement a été interrompu.', 'UPLOAD_ABORTED', 0))
+    }
+
+    xhr.setRequestHeader('Content-Type', contentType)
+    xhr.send(file)
   })
-  if (!response.ok) {
-    throw new ApiError(
-      'Le téléversement a échoué. Réessayez.',
-      'UPLOAD_FAILED',
-      response.status,
-    )
+}
+
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString('fr-FR')
+}
+
+export function documentTypeLabel(type: string): string {
+  const labels: Record<string, string> = {
+    ID_CARD: 'Carte d’identité',
+    PROFILE_PHOTO: 'Photo de profil',
+    DIPLOMA: 'Diplôme',
+    PROFESSIONAL_CERTIFICATE: 'Certificat professionnel',
+    REFERENCE_LETTER: 'Lettre de référence',
+    WORK_PHOTO: 'Photo de chantier',
+    BREAKDOWN_PHOTO: 'Photo de panne',
   }
+  return labels[type] ?? type
+}
+
+export function documentStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    PENDING: 'En attente',
+    SUBMITTED: 'Soumis',
+    APPROVED: 'Approuvé',
+    REJECTED: 'Refusé',
+    EXPIRED: 'Expiré',
+    ARCHIVED: 'Archivé',
+  }
+  return labels[status] ?? status
+}
+
+export function certificationBadgeLabel(certification: CertificationSummary): string {
+  return certification.label ?? certification.status
+}
+
+export function expiringDocumentStatus(
+  document: ExpiringDocument,
+  documents: DocumentDto[] = [],
+): string {
+  const match = documents.find((item) => item.id === document.id)
+  if (match) return documentStatusLabel(match.status)
+  if (document.expiresAt && new Date(document.expiresAt).getTime() < Date.now()) {
+    return documentStatusLabel('EXPIRED')
+  }
+  return documentStatusLabel('PENDING')
 }
 
 function emptyResponse(): never {

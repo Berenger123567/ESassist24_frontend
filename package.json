@@ -1,0 +1,37 @@
+{
+  "name": "ea24-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "web",
+    "admin",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:admin": "npm run dev -w admin",
+    "lint": "oxlint .",
+    "typecheck": "tsc -b web/tsconfig.app.json admin/tsconfig.app.json packages/api-client/tsconfig.json packages/validation/tsconfig.json",
+    "test": "vitest run",
+    "mock": "prism mock contracts/openapi/openapi.json -p 4010",
+    "api:sync": "node scripts/sync-contract.mjs",
+    "api:generate": "openapi-typescript contracts/openapi/openapi.json -o packages/api-client/src/schema.d.ts",
+    "check:contract": "node scripts/check-contract.mjs",
+    "build": "npm run build -w web && npm run build -w admin",
+    "ci": "npm run lint && npm run typecheck && npm run check:contract && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@stoplight/prism-cli": "^5.16.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/leaflet": "^1.9.23",
+    "jsdom": "^31.0.1",
+    "openapi-typescript": "^7.13.0",
+    "oxlint": "^1.90.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

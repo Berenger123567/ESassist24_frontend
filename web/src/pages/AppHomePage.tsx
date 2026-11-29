@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
-import { useSession } from '../features/session/session-context'
+import { hasAnyRole, useSession } from '../features/session/session-context'
 import { getMe } from '../features/session/session-api'
 import type { Me } from '../features/session/session-api'
 
@@ -21,7 +21,7 @@ function textValue(value: unknown): string {
 }
 
 export function AppHomePage() {
-  const { signOut } = useSession()
+  const { session, signOut } = useSession()
   const [me, setMe] = useState<Me | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -185,6 +185,20 @@ export function AppHomePage() {
           <span>Mon dossier professionnel</span>
           <ChevronRight size={16} aria-hidden="true" />
         </Link>
+        {session && hasAnyRole(session.user.roles, ['PROFESSIONAL']) ? (
+          <>
+            <Link className="market-shortcut" to="/app/pro/tableau-de-bord">
+              <ClipboardCheck size={18} aria-hidden="true" />
+              <span>Tableau de bord professionnel</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+            <Link className="market-shortcut" to="/app/pro/demandes">
+              <ClipboardList size={18} aria-hidden="true" />
+              <span>Demandes reçues</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </>
+        ) : null}
       </nav>
 
       <div className="account-security">

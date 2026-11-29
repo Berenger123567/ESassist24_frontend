@@ -1,0 +1,375 @@
+.pay-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pay-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pay-eyebrow {
+  margin: 0;
+  color: var(--primary-500);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pay-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--line-title);
+}
+
+.pay-lead {
+  margin: var(--space-2) 0 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--line-caption);
+}
+
+.pay-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pay-card {
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.pay-card h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+
+.pay-current {
+  border-color: color-mix(in srgb, var(--primary-500) 35%, var(--rule));
+}
+
+.pay-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: var(--text-sm);
+  line-height: var(--line-caption);
+}
+
+.pay-notice svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.pay-amount {
+  margin: 0 0 var(--space-3);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  line-height: var(--line-display);
+}
+
+.pay-detail-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.pay-detail-list > div {
+  display: grid;
+  gap: 4px;
+}
+
+.pay-detail-list dt {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.pay-detail-list dd {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.pay-head .pay-actions {
+  margin-top: 0;
+}
+
+.pay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.pay-subscription__head > div {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pay-badge--pending {
+  border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.pay-badge--certified {
+  border-color: color-mix(in srgb, var(--success) 35%, transparent);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.pay-badge--refused {
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.pay-badge--suspended {
+  border-color: var(--border-strong);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.pay-refresh {
+  white-space: nowrap;
+}
+
+.pay-accounts,
+.pay-subscriptions,
+.pay-ledger-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay-account {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.pay-account__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pay-account__owner {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pay-account__id {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.pay-account__balance {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+.pay-ledger-entry {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.pay-ledger-entry--credit {
+  border-left-color: var(--success);
+}
+
+.pay-ledger-entry--debit {
+  border-left-color: var(--warning);
+}
+
+.pay-ledger-entry__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pay-ledger-entry__reason {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pay-ledger-entry__meta,
+.pay-subscription__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--line-caption);
+}
+
+.pay-ledger-entry__meta span,
+.pay-subscription__meta span {
+  overflow-wrap: anywhere;
+}
+
+.pay-subscription {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.pay-subscription__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.pay-subscription__meta {
+  margin-bottom: var(--space-1);
+}
+
+.pay-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.pay-form__row {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.pay-form .field label {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.pay-form .btn {
+  justify-self: start;
+}
+
+.pay-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.pay-checkbox input {
+  accent-color: var(--primary-500);
+}
+
+.pay-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.pay-more .pay-lead {
+  margin: 0;
+}
+
+.pay-empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.pay-inline-error {
+  margin: var(--space-3) 0 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 768px) {
+  .pay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .pay-accounts,
+  .pay-subscriptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pay-form__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pay-ledger-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}

@@ -8,7 +8,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
+import { registerOfflineSupport } from './features/offline/registerServiceWorker'
 import { SessionProvider } from './features/session/SessionProvider'
+
+registerOfflineSupport()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

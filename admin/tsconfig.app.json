@@ -4,9 +4,15 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client"],
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@ea/api-client": ["../../packages/api-client/src/index.ts"],
+      "@ea/validation": ["../../packages/validation/src/index.ts"]
+    },
 
     /* Bundler mode */
     "moduleResolution": "bundler",

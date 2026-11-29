@@ -32,6 +32,13 @@ export interface SessionContextValue {
   signOut: () => Promise<void>
 }
 
+export function hasAnyRole(
+  userRoles: readonly RoleCode[],
+  allowedRoles: readonly RoleCode[],
+): boolean {
+  return allowedRoles.some((role) => userRoles.includes(role))
+}
+
 export const SessionContext = createContext<SessionContextValue | null>(null)
 
 export function useSession(): SessionContextValue {

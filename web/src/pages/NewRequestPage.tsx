@@ -13,9 +13,9 @@ import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { getMe, getDocumentUploadUrl, listZones, uploadDocumentFile } from '../features/session/session-api'
 import type { DocumentContentType, Zone } from '../features/session/session-api'
-import { createServiceRequest } from '../features/marketplace/marketplace-api'
-import type { ServiceRequestType, ServiceRequestUrgency } from '../features/marketplace/marketplace-api'
-import { URGENCY_LABELS, REQUEST_TYPE_LABELS } from '../features/marketplace/labels'
+import { createRequest } from '../features/requests/requests-api'
+import type { ServiceRequestType, ServiceRequestUrgency } from '../features/requests/requests-api'
+import { URGENCY_LABELS, REQUEST_TYPE_LABELS } from '../features/requests/labels'
 
 const MAX_PHOTOS = 5
 const MAX_BYTES = 5 * 1024 * 1024
@@ -76,7 +76,8 @@ export function NewRequestPage() {
 
     getMe()
       .then((me) => {
-        if (active && me.zone) setZoneId((current) => current || me.zone!.id)
+        const zone = me.zone
+        if (active && zone) setZoneId((current) => current || zone.id)
       })
       .catch(() => {
         // Sans profil, l'utilisateur choisit sa commune dans la liste.
@@ -183,7 +184,7 @@ export function NewRequestPage() {
 
     setPending(true)
     try {
-      const request = await createServiceRequest({
+      const request = await createRequest({
         type,
         urgency,
         zoneId,
@@ -202,11 +203,11 @@ export function NewRequestPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
-          <p className="dossier-kicker">Étape 5 · C-04</p>
-          <h1>Déclarer une panne</h1>
+          <p className="dossier-kicker">Étape 5 · C-04 · Nouvelle demande</p>
+          <h1>Déclarer une demande de panne</h1>
           <p className="dossier-lead">
-            Décrivez le problème et indiquez la commune. Seule la zone approximative est
-            transmise : votre adresse exacte reste privée jusqu’à la mise en relation.
+            Décrivez le problème et choisissez la commune. Seul l’identifiant de zone est transmis :
+            aucune adresse exacte n’est demandée ni publiée.
           </p>
         </div>
       </div>
@@ -395,7 +396,7 @@ export function NewRequestPage() {
 
           <button className="btn btn--primary" type="submit" disabled={pending || uploading}>
             <Send size={17} aria-hidden="true" />
-            {pending ? 'Envoi…' : 'Envoyer la demande'}
+            {pending ? 'Envoi…' : 'Envoyer la demande de panne'}
             {!pending ? <ArrowRight size={16} aria-hidden="true" /> : null}
           </button>
         </div>

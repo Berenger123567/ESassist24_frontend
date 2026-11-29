@@ -5,8 +5,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
-import { adminLogin, verifyAdminTotp } from '../features/session/session-api'
-import type { AdminLoginResult, AuthTokens } from '../features/session/session-api'
+import { adminLogin, isAdminSessionTokens, verifyAdminTotp } from '../features/session/session-api'
+import type { AdminLoginResult } from '../features/session/session-api'
 import { isMfaEnrollmentPending } from '../features/session/token-store'
 
 type Stage = 'password' | 'totp'
@@ -35,8 +35,17 @@ export function AdminLoginPage() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  function finishAuthentication(tokens: AuthTokens) {
+  function finishAuthentication(tokens: AdminLoginResult) {
+    if (!isAdminSessionTokens(tokens)) {
+      setError('La réponse ne contient pas une session active. Connexion interrompue.')
+      return
+    }
+
     signIn(tokens)
+    setStage('password')
+    setCode('')
+    setMfaToken('')
+    setPassword('')
     navigate(isMfaEnrollmentPending() ? '/app/securite/totp' : '/app', { replace: true })
   }
 
@@ -53,7 +62,7 @@ export function AdminLoginPage() {
     try {
       const tokens = await adminLogin({ phone: phone.trim(), password })
 
-      if (tokens.mfaRequired === true) {
+      if ('mfaToken' in tokens) {
         const challenge = readMfaToken(tokens)
         if (!challenge) {
           setError(

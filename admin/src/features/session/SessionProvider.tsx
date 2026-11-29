@@ -51,6 +51,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [clearSession])
 
   useEffect(() => {
+    const handleAuthFailed = () => clearSession()
+    window.addEventListener('ea:auth-failed', handleAuthFailed)
+    return () => window.removeEventListener('ea:auth-failed', handleAuthFailed)
+  }, [clearSession])
+
+  useEffect(() => {
     if (restoreStarted.current) return
     restoreStarted.current = true
     if (!getCsrfToken()) return

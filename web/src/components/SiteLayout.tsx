@@ -3,19 +3,37 @@ import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from './Brand'
+import { NotificationCenter } from './NotificationCenter'
 import { ThemeToggle } from './ThemeToggle'
+import { useOnlineStatus } from '../features/offline/useOnlineStatus'
+import { hasAnyRole, useSession } from '../features/session/session-context'
 
 const APP_NAV_LINKS = [
   { to: '/app', label: 'Tableau de bord', exact: true },
   { to: '/app/pannes', label: 'Mes pannes' },
   { to: '/app/professionnels', label: 'Professionnels' },
   { to: '/app/missions', label: 'Missions' },
+  { to: '/app/reclamations', label: 'Réclamations' },
+  { to: '/app/notifications', label: 'Notifications' },
   { to: '/app/dossier', label: 'Mon dossier' },
+]
+
+const PRO_NAV_LINKS = [
+  { to: '/app/pro/tableau-de-bord', label: 'Espace pro', exact: false },
+  { to: '/app/pro/demandes', label: 'Demandes reçues', exact: false },
+  { to: '/app/pro/comptabilite', label: 'Comptabilité', exact: false },
+  { to: '/app/pro/abonnements', label: 'Abonnement', exact: false },
 ]
 
 export function SiteLayout({ children }: { children?: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const { session } = useSession()
+  const online = useOnlineStatus()
+  const navLinks =
+    session && hasAnyRole(session.user.roles, ['PROFESSIONAL'])
+      ? [...APP_NAV_LINKS, ...PRO_NAV_LINKS]
+      : APP_NAV_LINKS
 
   useEffect(() => {
     if (!menuOpen) return
@@ -54,7 +72,7 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
 
           <div className="site-header__right">
             <nav className="site-nav" aria-label="Navigation de l'espace personnel">
-              {APP_NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   className={navLinkClass(link.to, link.exact)}
                   to={link.to}
@@ -66,6 +84,7 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
             </nav>
 
             <div className="site-header__actions">
+              <NotificationCenter />
               <ThemeToggle />
               <Link className="btn btn--primary btn--sm site-header__cta" to="/app/pannes/nouvelle">
                 Déclarer une panne
@@ -86,7 +105,7 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
 
         <div className={menuOpen ? 'mobile-menu mobile-menu--open' : 'mobile-menu'} id="menu-mobile">
           <nav className="container mobile-menu__nav" aria-label="Navigation mobile">
-            {APP_NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link className="mobile-menu__link" to={link.to} key={link.to} onClick={closeMenu}>
                 {link.label}
                 <ArrowRight size={16} aria-hidden="true" />
@@ -102,6 +121,13 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
           </nav>
         </div>
       </header>
+
+      {!online ? (
+        <p className="notice-offline" role="status">
+          Hors connexion : la consultation reste disponible, les actions reprendront au retour du
+          réseau.
+        </p>
+      ) : null}
 
       <main id="contenu">{children ?? <Outlet />}</main>
 
@@ -128,7 +154,15 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
             <h2>Accès</h2>
             <Link to="/app">Tableau de bord</Link>
             <Link to="/app/dossier">Mon dossier professionnel</Link>
+            {session && hasAnyRole(session.user.roles, ['PROFESSIONAL']) ? (
+              <>
+                <Link to="/app/pro/tableau-de-bord">Espace professionnel</Link>
+                <Link to="/app/pro/demandes">Demandes reçues</Link>
+              </>
+            ) : null}
             <Link to="/connexion">Changer de compte</Link>
+            <Link to="/app/juridique">Textes légaux</Link>
+            <Link to="/app/donnees">Mes données personnelles</Link>
           </nav>
 
           <div className="site-footer__col">

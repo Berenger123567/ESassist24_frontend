@@ -2,7 +2,7 @@ import { CheckCircle2, Copy, KeyRound, ShieldCheck, Smartphone } from 'lucide-re
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
 import { activateTotp, enrollTotp } from '../features/session/session-api'
@@ -16,7 +16,7 @@ function errorMessage(error: unknown): string {
 
 export function TotpEnrollmentPage() {
   const navigate = useNavigate()
-  const { signOut } = useSession()
+  const { session, signOut } = useSession()
 
   const [enrollment, setEnrollment] = useState<TotpEnrollment | null>(null)
   const [code, setCode] = useState('')
@@ -24,6 +24,10 @@ export function TotpEnrollmentPage() {
   const [error, setError] = useState<string | null>(null)
   const [enabled, setEnabled] = useState(false)
   const [copied, setCopied] = useState(false)
+
+  if (!session) {
+    return <Navigate to="/connexion" replace />
+  }
 
   async function handleEnroll() {
     setError(null)

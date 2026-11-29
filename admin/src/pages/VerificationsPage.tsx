@@ -1,187 +1,229 @@
 import {
   AlertCircle,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../lib/api/client'
-import { listVerifications } from '../features/session/session-api'
-import type { VerificationSummary, VerificationPage } from '../features/session/session-api'
+import {
+  listAdminVerifications,
+  type VerificationStatus,
+  type VerificationSummary,
+} from '../features/admin/admin-api'
+import { useAsyncData } from '../features/admin/admin-hook'
+import {
+  formatDate,
+  formatNumber,
+  verificationStatusLabel,
+  verificationStatusTone,
+} from '../features/admin/admin-format'
 
-type StatusFilter = 'ALL' | VerificationSummary['status']
+type StatusFilter = VerificationStatus | 'ALL'
+type OverdueFilter = '' | 'true' | 'false'
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'ALL', label: 'Tous' },
   { value: 'PENDING', label: 'En attente' },
-  { value: 'VERIFIED', label: 'V\u00e9rifi\u00e9' },
-  { value: 'CERTIFIED', label: 'Certifi\u00e9' },
-  { value: 'REFUSED', label: 'Refus\u00e9' },
+  { value: 'VERIFIED', label: 'Vérifié' },
+  { value: 'CERTIFIED', label: 'Certifié' },
+  { value: 'REFUSED', label: 'Refusé' },
   { value: 'SUSPENDED', label: 'Suspendu' },
 ]
 
-function statusMeta(status: string): { label: string; tone: string } {
-  const map: Record<string, { label: string; tone: string }> = {
-    PENDING: { label: 'En attente', tone: 'pending' },
-    VERIFIED: { label: 'V\u00e9rifi\u00e9', tone: 'verified' },
-    CERTIFIED: { label: 'Certifi\u00e9', tone: 'certified' },
-    REFUSED: { label: 'Refus\u00e9', tone: 'refused' },
-    SUSPENDED: { label: 'Suspendu', tone: 'suspended' },
-  }
-  return map[status] ?? { label: status, tone: 'pending' }
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(
-    new Date(value),
-  )
+function statusIcon(status: VerificationStatus) {
+  if (status === 'VERIFIED' || status === 'CERTIFIED') return ShieldCheck
+  if (status === 'REFUSED' || status === 'SUSPENDED') return ShieldAlert
+  return Clock3
 }
 
 export function VerificationsPage() {
-  const [page, setPage] = useState<VerificationPage | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [filter, setFilter] = useState<StatusFilter>('PENDING')
+  const [status, setStatus] = useState<StatusFilter>('PENDING')
+  const [sort, setSort] = useState<'oldest' | 'newest'>('oldest')
+  const [overdue, setOverdue] = useState<OverdueFilter>('')
+  const [cursor, setCursor] = useState<string | undefined>(undefined)
+  const [cursors, setCursors] = useState<Array<string | undefined>>([])
 
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError(null)
+  const { data, loading, error, reload } = useAsyncData(
+    () =>
+      listAdminVerifications({
+        status,
+        sort,
+        overdue: overdue === '' ? undefined : overdue === 'true',
+        cursor,
+        limit: 50,
+      }),
+    [status, sort, overdue, cursor],
+  )
 
-    listVerifications({ status: filter === 'ALL' ? undefined : filter, limit: 50 })
-      .then((data) => { if (active) setPage(data) })
-      .catch((cause) => {
-        if (active)
-          setError(cause instanceof ApiError ? cause.message : 'La file n\u2019a pas pu \u00eatre charg\u00e9e.')
-      })
-      .finally(() => { if (active) setLoading(false) })
+  const items: VerificationSummary[] = data?.data ?? []
+  const counts = items.reduce<Record<string, number>>((result, item) => {
+    result[item.status] = (result[item.status] ?? 0) + 1
+    return result
+  }, {})
+  const overdueCount = items.filter((item) => item.overdue).length
 
-    return () => { active = false }
-  }, [filter])
+  function applyFilter(nextStatus: StatusFilter) {
+    setStatus(nextStatus)
+    setCursor(undefined)
+    setCursors([])
+  }
 
-  const items = page?.data ?? []
+  function applySort(nextSort: 'oldest' | 'newest') {
+    setSort(nextSort)
+    setCursor(undefined)
+    setCursors([])
+  }
+
+  function applyOverdue(nextOverdue: OverdueFilter) {
+    setOverdue(nextOverdue)
+    setCursor(undefined)
+    setCursors([])
+  }
+
+  function loadNext() {
+    if (!data?.nextCursor) return
+    setCursors((previous) => [...previous, cursor])
+    setCursor(data.nextCursor)
+  }
+
+  function loadPrevious() {
+    const history = [...cursors]
+    const target = history.pop()
+    setCursors(history)
+    setCursor(target)
+  }
 
   return (
     <>
       <div className="page-head">
         <div>
-          <p className="page-head__kicker">Centre de confiance &middot; \u00e9tape 3</p>
-          <h1>V\u00e9rifications</h1>
+          <p className="page-head__kicker">Centre de confiance</p>
+          <h1>Vérifications</h1>
           <p className="page-head__lead">
-            File des dossiers professionnels \u00e0 examiner. Chaque d\u00e9cision est horodat\u00e9e et
-            inscrite dans le journal d\u2019audit.
+            File des dossiers professionnels. Les décisions et les consultations de pièces sont
+            inscrites au journal d’audit.
           </p>
         </div>
         <div className="page-head__meta">
-          GET /admin/verifications
+          GET /api/v1/admin/verifications
           <br />
-          POST /admin/verifications/&#123;id&#125;/decision
+          POST /api/v1/admin/verifications/&#123;id&#125;/decision
         </div>
       </div>
 
-      {/* Filtres */}
-      <div className="vf-filters">
-        {STATUS_FILTERS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            className={`vf-filter ${filter === f.value ? 'vf-filter--active' : ''}`}
-            onClick={() => setFilter(f.value)}
-          >
-            {f.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="vf-filter vf-filter--icon"
-          onClick={() => setFilter(filter)}
-          aria-label="Rafra\u00eechir"
-        >
+      <div className="ac-toolbar">
+        <div className="vf-filters ac-filters">
+          {STATUS_FILTERS.map((filter) => (
+            <button
+              key={filter.value}
+              type="button"
+              className={`vf-filter ${status === filter.value ? 'vf-filter--active' : ''}`}
+              onClick={() => applyFilter(filter.value)}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+        <label className="ac-field-inline">
+          Tri
+          <select value={sort} onChange={(event) => applySort(event.target.value as 'oldest' | 'newest')}>
+            <option value="oldest">Plus anciens</option>
+            <option value="newest">Plus récents</option>
+          </select>
+        </label>
+        <label className="ac-field-inline">
+          Délai
+          <select value={overdue} onChange={(event) => applyOverdue(event.target.value as OverdueFilter)}>
+            <option value="">Tous</option>
+            <option value="true">En retard</option>
+            <option value="false">Dans les délais</option>
+          </select>
+        </label>
+        <button className="btn btn--outline ac-refresh" type="button" onClick={reload} aria-label="Rafraîchir">
           <RefreshCw size={14} aria-hidden="true" />
         </button>
       </div>
 
+      <div className="ac-counts">
+        <span className="ac-count">Affichés&nbsp;: {formatNumber(items.length)}</span>
+        <span className="ac-count ac-count--danger">En retard&nbsp;: {formatNumber(overdueCount)}</span>
+        {STATUS_FILTERS.filter((filter) => filter.value !== 'ALL').map((filter) => (
+          <span className="ac-count" key={filter.value}>
+            {filter.label}&nbsp;: {formatNumber(counts[filter.value] ?? 0)}
+          </span>
+        ))}
+      </div>
+
       {error ? (
-        <div className="form-alert form-alert--error" style={{ marginTop: 16 }} role="alert">
+        <div className="form-alert form-alert--error" role="alert">
           <AlertCircle size={17} aria-hidden="true" />
           {error}
         </div>
       ) : null}
 
-      <section className="panel" style={{ marginTop: 16 }}>
+      <section className="panel ac-section">
         <div className="panel__head">
           <h2>Dossiers</h2>
-          <span className="panel__ref">
-            {loading ? 'Chargement\u2026' : `${items.length} dossier(s)`}
-          </span>
+          <span className="panel__ref">{loading ? 'Chargement…' : `${items.length} sur cette page`}</span>
         </div>
-        <div className="panel__body" style={{ padding: 0 }}>
+        <div className="panel__body ac-table-wrap">
           {loading ? (
-            <p className="vf-empty">Chargement\u2026</p>
+            <p className="vf-empty">Chargement…</p>
           ) : items.length === 0 ? (
-            <p className="vf-empty">Aucun dossier dans cette cat\u00e9gorie.</p>
+            <p className="vf-empty">Aucun dossier pour ces filtres.</p>
           ) : (
             <table className="vf-table">
               <thead>
                 <tr>
-                  <th>T\u00e9l\u00e9phone</th>
-                  <th>Sp\u00e9cialit\u00e9s</th>
+                  <th>Téléphone</th>
+                  <th>Spécialités</th>
                   <th>Zones</th>
                   <th>Statut</th>
                   <th>Soumis le</th>
-                  <th>SLA</th>
-                  <th></th>
+                  <th>Échéance SLA</th>
+                  <th>Ancienneté</th>
+                  <th />
                 </tr>
               </thead>
               <tbody>
                 {items.map((item) => {
-                  const { label, tone } = statusMeta(item.status)
-                  const StatusIcon =
-                    item.status === 'VERIFIED' || item.status === 'CERTIFIED'
-                      ? ShieldCheck
-                      : item.status === 'REFUSED' || item.status === 'SUSPENDED'
-                        ? ShieldAlert
-                        : Clock3
+                  const Icon = statusIcon(item.status)
                   return (
                     <tr key={item.id} className={item.overdue ? 'vf-row--overdue' : ''}>
                       <td className="vf-phone">{item.phone}</td>
                       <td className="vf-tags">
-                        {item.specialties.slice(0, 2).map((s) => (
-                          <span key={s} className="vf-tag">{s}</span>
+                        {item.specialties.slice(0, 2).map((specialty) => (
+                          <span className="vf-tag" key={specialty}>{specialty}</span>
                         ))}
-                        {item.specialties.length > 2 && (
+                        {item.specialties.length > 2 ? (
                           <span className="vf-tag vf-tag--more">+{item.specialties.length - 2}</span>
-                        )}
+                        ) : null}
                       </td>
                       <td className="vf-tags">
-                        {item.zones.slice(0, 2).map((z) => (
-                          <span key={z} className="vf-tag">{z}</span>
+                        {item.zones.slice(0, 2).map((zone) => (
+                          <span className="vf-tag" key={zone}>{zone}</span>
                         ))}
-                        {item.zones.length > 2 && (
+                        {item.zones.length > 2 ? (
                           <span className="vf-tag vf-tag--more">+{item.zones.length - 2}</span>
-                        )}
+                        ) : null}
                       </td>
                       <td>
-                        <span className={`status-badge status-badge--${tone}`}>
-                          <StatusIcon size={12} aria-hidden="true" />
-                          {label}
+                        <span className={`status-badge status-badge--${verificationStatusTone(item.status)}`}>
+                          <Icon size={12} aria-hidden="true" />
+                          {verificationStatusLabel(item.status)}
                         </span>
                       </td>
-                      <td className="vf-date">{formatDate(item.submittedAt)}</td>
-                      <td className="vf-date">
-                        <span className={item.overdue ? 'vf-overdue' : ''}>
-                          {item.overdue ? '\u26a0\ufe0f ' : ''}{formatDate(item.slaDueAt)}
-                        </span>
+                      <td className="vf-date">{formatDate(item.submittedAt, true)}</td>
+                      <td className={`vf-date ${item.overdue ? 'vf-overdue' : ''}`}>
+                        {formatDate(item.slaDueAt, true)}
                       </td>
+                      <td className="vf-date">{formatNumber(item.ageDays)} j</td>
                       <td>
-                        <Link
-                          to={`/app/verifications/${item.profileId}`}
-                          className="btn btn--outline"
-                          style={{ minHeight: 32, padding: '4px 10px', fontSize: 'var(--text-xs)', gap: 4 }}
-                        >
+                        <Link to={`/app/verifications/${item.id}`} className="btn btn--outline ac-button--compact">
                           Examiner
                           <ChevronRight size={13} aria-hidden="true" />
                         </Link>
@@ -195,17 +237,27 @@ export function VerificationsPage() {
         </div>
       </section>
 
-      {page?.nextCursor ? (
-        <button
-          type="button"
-          className="btn btn--outline"
-          style={{ marginTop: 12 }}
-          onClick={() => {
-            /* pagination à implémenter si besoin */
-          }}
-        >
-          Charger la suite
-        </button>
+      {cursors.length > 0 || data?.nextCursor ? (
+        <div className="ac-pagination">
+          <button
+            className="btn btn--outline ac-button--compact"
+            type="button"
+            onClick={loadPrevious}
+            disabled={cursors.length === 0}
+          >
+            <ChevronLeft size={13} aria-hidden="true" />
+            Page précédente
+          </button>
+          <button
+            className="btn btn--outline ac-button--compact"
+            type="button"
+            onClick={loadNext}
+            disabled={!data?.nextCursor}
+          >
+            Charger la suite
+            <ChevronRight size={13} aria-hidden="true" />
+          </button>
+        </div>
       ) : null}
     </>
   )

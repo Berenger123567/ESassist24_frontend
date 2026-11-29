@@ -13,7 +13,7 @@ import { Brand } from '../components/Brand'
 import { ApiError } from '../lib/api/client'
 import { acceptInvitation } from '../features/session/session-api'
 import type { AcceptedInvitation } from '../features/session/session-api'
-import { markMfaEnrollmentPending } from '../features/session/token-store'
+import { clearMfaEnrollmentPending, markMfaEnrollmentPending } from '../features/session/token-store'
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
@@ -58,8 +58,14 @@ export function InvitationPage() {
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
       })
+      if (result.mfaEnrollmentRequired) {
+        markMfaEnrollmentPending()
+      } else {
+        clearMfaEnrollmentPending()
+      }
+      setPassword('')
+      setConfirmation('')
       setAccepted(result)
-      markMfaEnrollmentPending()
     } catch (cause) {
       setError(errorMessage(cause))
     } finally {
@@ -107,13 +113,17 @@ export function InvitationPage() {
               <h2>Invitation activée</h2>
               <p className="auth-panel__lead">
                 Le compte <strong>{accepted.phone}</strong> est créé avec le rôle{' '}
-                {accepted.roles.join(', ')}. Le second facteur doit maintenant être enrôlé avant
-                l’ouverture de la console.
+                {accepted.roles.join(', ')}.{' '}
+                {accepted.mfaEnrollmentRequired
+                  ? 'Le second facteur doit maintenant être enrôlé avant l’ouverture de la console.'
+                  : 'Le second facteur est déjà configuré pour ce compte.'}
               </p>
 
               <div className="form-alert form-alert--info" role="status">
                 <CheckCircle2 size={17} aria-hidden="true" />
-                Prochaine étape : connexion avec le mot de passe, puis enrôlement TOTP.
+                {accepted.mfaEnrollmentRequired
+                  ? 'Prochaine étape : connexion avec le mot de passe, puis enrôlement TOTP.'
+                  : 'Prochaine étape : connexion avec le mot de passe et le code TOTP.'}
               </div>
 
               <div className="auth-panel__actions">

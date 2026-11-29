@@ -82,7 +82,7 @@ export async function listMessagePage(
   const { data } = await api.GET('/api/v1/conversations/{id}/messages', {
     params: {
       path: { id: conversationId },
-      query: { after, limit: String(MESSAGE_PAGE_LIMIT) },
+      query: { after: after ?? '', limit: String(MESSAGE_PAGE_LIMIT) },
     },
   })
   return { data: data?.data ?? [], nextCursor: data?.nextCursor ?? null }

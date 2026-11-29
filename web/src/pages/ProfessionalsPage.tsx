@@ -2,7 +2,6 @@ import {
   BadgeCheck,
   Briefcase,
   ChevronRight,
-  LocateFixed,
   MapPin,
   Search,
   Star,
@@ -13,27 +12,22 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { DataError } from '../components/DataError'
-import { Spinner } from '../components/Spinner'
+import { ZoneMap } from '../components/ZoneMap'
+import type { MapPoint } from '../components/ZoneMap'
 import { getMe, listSpecialties } from '../features/session/session-api'
-import type { Me, Specialty } from '../features/session/session-api'
+import type { Specialty } from '../features/session/session-api'
 import {
   addFavorite,
   listFavoriteProfessionals,
   removeFavorite,
   searchProfessionals,
-} from '../features/marketplace/marketplace-api'
-import type { Favorite, PublicProfessional, SpecialtyCode } from '../features/marketplace/marketplace-api'
-import { AVAILABILITY_LABELS, formatDistance } from '../features/marketplace/labels'
+} from '../features/requests/requests-api'
+import type { Favorite, PublicProfessional, SpecialtyCode } from '../features/requests/requests-api'
+import { AVAILABILITY_LABELS, formatDistance } from '../features/requests/labels'
 import { COMMUNE_CENTERS } from '../data/communes-benin'
 
 /** Rayons proposés, en kilomètres (le contrat accepte 0,1 à 50). */
 const RADIUS_OPTIONS = [5, 10, 20, 50]
-
-interface Center {
-  lat: number
-  lng: number
-  label: string
-}
 
 function ProfessionalCard({
   pro,
@@ -115,22 +109,18 @@ function ProfessionalCard({
  * C-07 — annuaire des professionnels vérifiés ou certifiés.
  *
  * Le contrat exige un point et un rayon : le centre est la commune du profil,
- * ou la position du navigateur si l'utilisateur la choisit. Dans ce second cas,
- * les coordonnées sont transmises au serveur pour calculer la distance, et
- * seulement pour cela.
+ * ou un point approximatif choisi sur la carte. Les coordonnées servent uniquement
+ * au calcul des distances par le serveur.
  */
 export function ProfessionalsPage() {
   const [view, setView] = useState<'search' | 'favorites'>('search')
 
-  const [me, setMe] = useState<Me | null>(null)
   const [specialties, setSpecialties] = useState<Specialty[]>([])
   const [specialtyCode, setSpecialtyCode] = useState<SpecialtyCode | ''>('')
   const [radiusKm, setRadiusKm] = useState(10)
   const [availableOnly, setAvailableOnly] = useState(false)
 
-  const [center, setCenter] = useState<Center | null>(null)
-  const [locating, setLocating] = useState(false)
-  const [locationNote, setLocationNote] = useState<string | null>(null)
+  const [center, setCenter] = useState<MapPoint | null>(null)
 
   const [results, setResults] = useState<PublicProfessional[]>([])
   const [loading, setLoading] = useState(true)
@@ -145,7 +135,7 @@ export function ProfessionalsPage() {
   const favoriteIds = favorites.map((item) => item.professionalProfileId)
 
   async function runSearch(
-    point: Center,
+    point: MapPoint,
     filters: { radiusKm: number; specialtyCode: SpecialtyCode | ''; availableOnly: boolean },
   ) {
     const seq = requestSeq.current + 1
@@ -181,7 +171,6 @@ export function ProfessionalsPage() {
     Promise.all([getMe(), listSpecialties()])
       .then(([profile, list]) => {
         if (!active) return
-        setMe(profile)
         setSpecialties(list)
 
         const zone = profile.zone
@@ -218,43 +207,6 @@ export function ProfessionalsPage() {
     }
   }, [])
 
-  function locate() {
-    setLocationNote(null)
-
-    if (!('geolocation' in navigator)) {
-      setLocationNote(
-        'Votre navigateur ne prend pas en charge la géolocalisation. Choisissez votre commune dans le profil.',
-      )
-      return
-    }
-
-    setLocating(true)
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocating(false)
-        const point = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          label: 'ma position',
-        }
-        setCenter(point)
-        void runSearch(point, { radiusKm, specialtyCode, availableOnly })
-        setLocationNote(
-          'Recherche recentrée sur votre position. Les coordonnées servent uniquement à calculer la distance.',
-        )
-      },
-      (cause) => {
-        setLocating(false)
-        setLocationNote(
-          cause.code === cause.PERMISSION_DENIED
-            ? 'Autorisation refusée. La recherche reste centrée sur votre commune.'
-            : 'Position indisponible. La recherche reste centrée sur votre commune.',
-        )
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
-    )
-  }
-
   async function toggleFavorite(id: string) {
     setFavoriteBusy(id)
     const isFavorite = favoriteIds.includes(id)
@@ -282,12 +234,11 @@ export function ProfessionalsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
-          <p className="dossier-kicker">Étape 5 · C-07</p>
-          <h1>Trouver un électricien</h1>
+          <p className="dossier-kicker">Étape 5 · C-07 · Annuaire</p>
+          <h1>Trouver un professionnel vérifié</h1>
           <p className="dossier-lead">
-            Seuls les professionnels vérifiés ou certifiés apparaissent. Le classement et les
-            distances sont calculés par le serveur à partir de la commune, jamais de votre
-            adresse exacte.
+            Filtrez par spécialité, rayon et disponibilité. Les distances sont calculées par le
+            serveur à partir d’un point approximatif : aucune adresse exacte n’est utilisée.
           </p>
         </div>
       </div>
@@ -384,28 +335,20 @@ export function ProfessionalsPage() {
             <div className="market-center">
               <p className="dossier-hint">
                 <MapPin size={14} aria-hidden="true" />
-                {center
+                {center?.label
                   ? `Recherche autour de ${center.label}.`
-                  : me?.zone
-                    ? `Votre commune (${me.zone.name}) n’a pas de coordonnées connues : utilisez votre position.`
-                    : 'Choisissez votre commune dans votre profil ou utilisez votre position.'}
+                  : 'Déplacez le point sur la carte ou saisissez des coordonnées approximatives.'}
               </p>
-              <button
-                type="button"
-                className="btn btn--outline btn--sm"
-                onClick={locate}
-                disabled={locating}
-              >
-                {locating ? <Spinner /> : <LocateFixed size={15} aria-hidden="true" />}
-                {locating ? 'Localisation…' : 'Utiliser ma position'}
-              </button>
             </div>
 
-            {locationNote ? (
-              <p className="field__hint" role="status">
-                {locationNote}
-              </p>
-            ) : null}
+            <ZoneMap
+              center={center}
+              radiusKm={radiusKm}
+              onPointChange={(point) => {
+                setCenter(point)
+                void runSearch(point, { radiusKm, specialtyCode, availableOnly })
+              }}
+            />
           </section>
 
           {error ? (

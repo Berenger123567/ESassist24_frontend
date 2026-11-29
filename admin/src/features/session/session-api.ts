@@ -16,6 +16,11 @@ export type AdminInvitation = components['schemas']['AdminInvitationResponseDto'
 export type AcceptedInvitation = components['schemas']['AcceptAdminInvitationResponseDto']
 export type TotpEnrollment = components['schemas']['AdminTotpEnrollResponseDto']
 
+export function isAdminSessionTokens(value: AdminLoginResult): value is AuthTokens {
+  if ('mfaToken' in value) return false
+  return typeof value.accessToken === 'string' && value.accessToken.length > 0
+}
+
 function baseHeaders(): { 'user-agent': string; 'x-client-platform': string } {
   return {
     'user-agent': typeof navigator === 'undefined' ? 'admin' : navigator.userAgent,

@@ -9,15 +9,15 @@ import {
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
-import { listMyServiceRequests } from '../features/marketplace/marketplace-api'
-import type { ServiceRequest } from '../features/marketplace/marketplace-api'
+import { listMyRequests } from '../features/requests/requests-api'
+import type { ServiceRequest } from '../features/requests/requests-api'
 import {
   REQUEST_STATUS_LABELS,
   REQUEST_STATUS_TONES,
   REQUEST_TYPE_LABELS,
   URGENCY_LABELS,
   formatDay,
-} from '../features/marketplace/labels'
+} from '../features/requests/labels'
 
 type Filter = 'all' | 'active' | 'closed'
 
@@ -49,7 +49,7 @@ export function RequestsPage() {
   useEffect(() => {
     let active = true
 
-    listMyServiceRequests()
+    listMyRequests()
       .then((page) => {
         if (!active) return
         setRequests(page.data)
@@ -76,7 +76,7 @@ export function RequestsPage() {
     if (!cursor) return
     setLoadingMore(true)
     try {
-      const page = await listMyServiceRequests(cursor)
+      const page = await listMyRequests(cursor)
       setRequests((current) => [...current, ...page.data])
       setCursor(page.nextCursor)
     } catch (cause) {
@@ -94,11 +94,11 @@ export function RequestsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
-          <p className="dossier-kicker">Étape 5 · C-05</p>
+          <p className="dossier-kicker">Étape 5 · C-05 · Suivi</p>
           <h1>Mes demandes de panne</h1>
           <p className="dossier-lead">
-            Suivez chaque déclaration : ouverte, professionnel proposé, attribuée ou clôturée.
-            Vous pouvez annuler une demande tant que la mission n’a pas commencé.
+            Suivez l’avancement de chaque demande : ouverte, proposition en cours, mission
+            attribuée ou intervention terminée. L’annulation reste possible avant attribution.
           </p>
         </div>
 

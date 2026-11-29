@@ -5,8 +5,15 @@ import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { Spinner } from '../components/Spinner'
 import { useSession } from '../features/session/session-context'
-import { listZones, updateProfile } from '../features/session/session-api'
-import type { Zone } from '../features/session/session-api'
+import {
+  acceptLegalConsents,
+  getLatestLegalDocument,
+  LEGAL_DOCUMENT_TYPES,
+  listMyLegalConsents,
+  listZones,
+  updateProfile,
+} from '../features/session/session-api'
+import type { LegalDocument, LegalDocumentType, Zone } from '../features/session/session-api'
 import { nearestCommune } from '../data/communes-benin'
 
 function errorMessage(error: unknown): string {
@@ -33,6 +40,18 @@ export function ProfileSetupPage() {
     tone: 'info' | 'error'
     text: string
   } | null>(null)
+  const [legalDocuments, setLegalDocuments] = useState<LegalDocument[]>([])
+  const [acceptedLegal, setAcceptedLegal] = useState<Record<LegalDocumentType, boolean>>({
+    TERMS: false,
+    PRIVACY: false,
+    GEO_CONSENT: false,
+  })
+  const [serverAcceptedLegal, setServerAcceptedLegal] = useState<Record<LegalDocumentType, boolean>>({
+    TERMS: false,
+    PRIVACY: false,
+    GEO_CONSENT: false,
+  })
+  const [legalLoading, setLegalLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -56,10 +75,60 @@ export function ProfileSetupPage() {
     }
   }, [zoneQuery])
 
+  useEffect(() => {
+    let active = true
+
+    Promise.all([
+      getLatestLegalDocument('TERMS'),
+      getLatestLegalDocument('PRIVACY'),
+      getLatestLegalDocument('GEO_CONSENT'),
+      listMyLegalConsents(),
+    ])
+      .then(([terms, privacy, geoConsent, consents]) => {
+        if (!active) return
+        const documents = [terms, privacy, geoConsent]
+        setLegalDocuments(documents)
+        const alreadyAccepted = {
+          TERMS: consents.some(
+            (consent) =>
+              consent.documentType === 'TERMS' && consent.documentVersion === terms.version,
+          ),
+          PRIVACY: consents.some(
+            (consent) =>
+              consent.documentType === 'PRIVACY' && consent.documentVersion === privacy.version,
+          ),
+          GEO_CONSENT: consents.some(
+            (consent) =>
+              consent.documentType === 'GEO_CONSENT' &&
+              consent.documentVersion === geoConsent.version,
+          ),
+        }
+        setAcceptedLegal(alreadyAccepted)
+        setServerAcceptedLegal(alreadyAccepted)
+      })
+      .catch(() => {
+        if (active) setError('Les documents légaux n’ont pas pu être chargés.')
+      })
+      .finally(() => {
+        if (active) setLegalLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
   const options = useMemo(() => {
     if (!selectedZone || zones.some((zone) => zone.id === selectedZone.id)) return zones
     return [selectedZone, ...zones]
   }, [selectedZone, zones])
+
+  const acceptedCount = LEGAL_DOCUMENT_TYPES.filter((type) => acceptedLegal[type]).length
+  const canSubmit =
+    !pending &&
+    !legalLoading &&
+    legalDocuments.length === LEGAL_DOCUMENT_TYPES.length &&
+    LEGAL_DOCUMENT_TYPES.every((type) => acceptedLegal[type])
 
   function locateResidence() {
     setGeoFeedback(null)
@@ -146,9 +215,27 @@ export function ProfileSetupPage() {
       setError('Choisissez votre commune de résidence.')
       return
     }
+    if (!LEGAL_DOCUMENT_TYPES.every((type) => acceptedLegal[type])) {
+      setError('Acceptez les trois documents légaux pour continuer.')
+      return
+    }
 
     setPending(true)
     try {
+      const missing = legalDocuments.filter(
+        (document) => acceptedLegal[document.type] && !serverAcceptedLegal[document.type],
+      )
+      if (missing.length > 0) {
+        await acceptLegalConsents(
+          missing.map((document) => ({ type: document.type, version: document.version })),
+        )
+        setServerAcceptedLegal((current) => {
+          const next = { ...current }
+          for (const document of missing) next[document.type] = true
+          return next
+        })
+      }
+
       await updateProfile({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -324,10 +411,58 @@ export function ProfileSetupPage() {
             </div>
           </div>
 
+          <fieldset className="legal-consents">
+            <legend>Documents légaux</legend>
+            <p className="field__hint">
+              La lecture et l’acceptation des trois documents sont obligatoires. Chaque version
+              acceptée est enregistrée avec sa version.
+            </p>
+            {legalLoading ? (
+              <p className="field__hint" role="status">
+                Chargement des documents…
+              </p>
+            ) : null}
+            {LEGAL_DOCUMENT_TYPES.map((type) => {
+              const document = legalDocuments.find((item) => item.type === type)
+              return (
+                <label
+                  key={type}
+                  className={`legal-consent ${acceptedLegal[type] ? 'legal-consent--active' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={acceptedLegal[type]}
+                    disabled={!document || pending}
+                    onChange={(event) =>
+                      setAcceptedLegal((current) => {
+                        const next = { ...current }
+                        next[type] = event.target.checked
+                        return next
+                      })
+                    }
+                  />
+                  <span className="legal-consent__body">
+                    <strong>{document?.title ?? type}</strong>
+                    <span className="legal-consent__version">
+                      Version {document?.version ?? '—'}
+                    </span>
+                    {document ? (
+                      <span className="legal-consent__text">{document.content}</span>
+                    ) : null}
+                  </span>
+                </label>
+              )
+            })}
+            <p className="field__hint" role="status">
+              {acceptedCount} document{acceptedCount > 1 ? 's' : ''} accepté
+              {acceptedCount > 1 ? 's' : ''} sur {LEGAL_DOCUMENT_TYPES.length}.
+            </p>
+          </fieldset>
+
           <div className="auth-actions">
-            <button className="btn btn--primary" type="submit" disabled={pending}>
+            <button className="btn btn--primary" type="submit" disabled={!canSubmit}>
               {pending ? <Spinner /> : <UserRound size={17} aria-hidden="true" />}
-              {pending ? 'Enregistrement…' : 'Ouvrir mon espace'}
+              {pending ? 'Enregistrement…' : 'Accepter et ouvrir mon espace'}
               {!pending ? <ArrowRight size={16} aria-hidden="true" /> : null}
             </button>
           </div>

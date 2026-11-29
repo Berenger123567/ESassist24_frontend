@@ -17,11 +17,11 @@ import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
 import {
   acceptProposal,
-  cancelServiceRequest,
-  getServiceRequest,
+  cancelRequest,
+  getRequest,
   listProposals,
-} from '../features/marketplace/marketplace-api'
-import type { Mission, Proposal, ServiceRequest } from '../features/marketplace/marketplace-api'
+} from '../features/requests/requests-api'
+import type { Mission, Proposal, ServiceRequest } from '../features/requests/requests-api'
 import {
   PROPOSAL_STATUS_LABELS,
   REQUEST_STATUS_LABELS,
@@ -29,7 +29,7 @@ import {
   REQUEST_TYPE_LABELS,
   URGENCY_LABELS,
   formatDateTime,
-} from '../features/marketplace/labels'
+} from '../features/requests/labels'
 
 const CANCELABLE: ServiceRequest['status'][] = ['OPEN', 'MATCHED']
 
@@ -63,7 +63,7 @@ export function RequestDetailPage() {
   useEffect(() => {
     let active = true
 
-    Promise.all([getServiceRequest(id), listProposals(id)])
+    Promise.all([getRequest(id), listProposals(id)])
       .then(([requestData, proposalData]) => {
         if (!active) return
         setRequest(requestData)
@@ -90,7 +90,7 @@ export function RequestDetailPage() {
     setCancelling(true)
     setActionError(null)
     try {
-      const updated = await cancelServiceRequest(id)
+      const updated = await cancelRequest(id)
       setRequest(updated)
       setConfirmCancel(false)
     } catch (cause) {
@@ -106,7 +106,7 @@ export function RequestDetailPage() {
     try {
       const created = await acceptProposal(proposal.id)
       setMission(created)
-      const refreshed = await getServiceRequest(id)
+      const refreshed = await getRequest(id)
       setRequest(refreshed)
       const refreshedProposals = await listProposals(id)
       setProposals(refreshedProposals)
@@ -281,10 +281,13 @@ export function RequestDetailPage() {
               {proposals.map((proposal) => (
                 <li className="market-proposal" key={proposal.id}>
                   <div className="market-proposal__head">
-                    <span className="market-proposal__pro">
+                    <Link
+                      className="market-proposal__pro"
+                      to={`/app/professionnels/${proposal.professionalProfileId}`}
+                    >
                       <UserCheck size={15} aria-hidden="true" />
-                      Professionnel {proposal.professionalProfileId.slice(0, 8)}
-                    </span>
+                      Voir la fiche du professionnel
+                    </Link>
                     <span
                       className={`status-badge status-badge--${
                         proposal.status === 'ACCEPTED'

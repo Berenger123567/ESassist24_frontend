@@ -1,25 +1,47 @@
-﻿import { AlertCircle, ArrowLeft, ArrowRight, Briefcase, MapPin, Save } from 'lucide-react'
+﻿import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  MapPin,
+  Save,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { Spinner } from '../components/Spinner'
 import {
+  certificationBadgeLabel,
+  documentTypeLabel,
+  expiringDocumentStatus,
+  formatDateTime,
   getProfessionalProfile,
+  listDocuments,
   listSpecialties,
   listZones,
   updateProfessionalProfile,
 } from '../features/session/session-api'
-import type { ProfessionalProfile, Specialty, Zone } from '../features/session/session-api'
+import type { DocumentDto, ProfessionalProfile, Specialty, Zone } from '../features/session/session-api'
+import '../styles/dossier.css'
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
   return 'Le profil n\u2019a pas pu être enregistré. Réessayez dans un instant.'
 }
 
+function statusTone(status: string): string {
+  if (status === 'APPROVED' || status === 'CERTIFIED' || status === 'VERIFIED') return 'verified'
+  if (status === 'REJECTED' || status === 'SUSPENDED' || status === 'EXPIRED') return 'refused'
+  return 'pending'
+}
+
 export function ProfilProPage() {
   const navigate = useNavigate()
 
+  const [profile, setProfile] = useState<ProfessionalProfile | null>(null)
+  const [docs, setDocs] = useState<DocumentDto[]>([])
   const [specialties, setSpecialties] = useState<Specialty[]>([])
   const [zones, setZones] = useState<Zone[]>([])
   const [zoneQuery, setZoneQuery] = useState('')
@@ -39,12 +61,14 @@ export function ProfilProPage() {
   useEffect(() => {
     let active = true
 
-    Promise.all([listSpecialties(), getProfessionalProfile()])
-      .then(([specs, profile]) => {
+    Promise.all([listSpecialties(), getProfessionalProfile(), listDocuments()])
+      .then(([specs, existingProfile, documents]) => {
         if (!active) return
         setSpecialties(specs)
-        if (profile) {
-          prefillFromProfile(profile)
+        setProfile(existingProfile)
+        setDocs(documents)
+        if (existingProfile) {
+          prefillFromProfile(existingProfile)
         }
       })
       .catch(() => {
@@ -158,6 +182,72 @@ export function ProfilProPage() {
               <AlertCircle size={20} aria-hidden="true" />
               <span>{error}</span>
             </div>
+          ) : null}
+
+          {profile ? (
+            <section className="dossier-section">
+              <h2>
+                <BadgeCheck size={18} aria-hidden="true" />
+                Suivi du dossier
+              </h2>
+              <div className="dossier-status">
+                <div className="dossier-status__row">
+                  <span className="dossier-status__key">Statut brut</span>
+                  <code className="dossier-status__raw">{profile.status}</code>
+                </div>
+                <div className="dossier-status__row">
+                  <span className="dossier-status__key">Libellé du statut</span>
+                  <span className="dossier-status__value">{profile.statusLabel}</span>
+                </div>
+                {profile.complementDueAt ? (
+                  <div className="dossier-status__row">
+                    <span className="dossier-status__key">Échéance de complément</span>
+                    <time className="dossier-status__value" dateTime={profile.complementDueAt}>
+                      {formatDateTime(profile.complementDueAt)}
+                    </time>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="dossier-certification">
+                <BadgeCheck size={18} aria-hidden="true" />
+                <div>
+                  <span
+                    className={`status-badge status-badge--${
+                      profile.certification.status === 'CERTIFIED' ? 'certified' : 'pending'
+                    }`}
+                  >
+                    {certificationBadgeLabel(profile.certification)}
+                  </span>
+                  <p className="dossier-certification__note">
+                    Badge de certification de la plateforme, pas un diplôme.
+                  </p>
+                </div>
+              </div>
+
+              {profile.expiringDocuments.length > 0 ? (
+                <ul className="dossier-expiring">
+                  {profile.expiringDocuments.map((item) => (
+                    <li key={item.id}>
+                      <span className="dossier-expiring__id">{item.id}</span>
+                      <span className="dossier-status__value">
+                        {documentTypeLabel(item.type)} <code>{item.type}</code>
+                      </span>
+                      <span className="dossier-expiring__date">
+                        {formatDateTime(item.expiresAt)}
+                      </span>
+                      <span
+                        className={`status-badge status-badge--${statusTone(
+                          expiringDocumentStatus(item, docs),
+                        )}`}
+                      >
+                        {expiringDocumentStatus(item, docs)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
           ) : null}
 
           {/* Expérience */}

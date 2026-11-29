@@ -1,0 +1,18 @@
+{
+  "name": "Electro Assist 24H",
+  "short_name": "EA24",
+  "description": "Mise en relation entre clients et électriciens vérifiés au Bénin.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#edf4fc",
+  "theme_color": "#101f39",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

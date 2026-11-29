@@ -59,6 +59,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [clearSession])
 
+  useEffect(() => {
+    const handleAuthFailed = () => clearSession()
+    window.addEventListener('ea:auth-failed', handleAuthFailed)
+    return () => window.removeEventListener('ea:auth-failed', handleAuthFailed)
+  }, [clearSession])
+
   // Restauration après rechargement : le cookie httpOnly + le CSRF permettent
   // de renouveler le jeton d'accès sans jamais le persister.
   useEffect(() => {

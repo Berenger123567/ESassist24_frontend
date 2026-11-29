@@ -14,9 +14,9 @@ import { ApiError } from '../lib/api/client'
 import { DataError } from '../components/DataError'
 import { getMe } from '../features/session/session-api'
 import type { Me } from '../features/session/session-api'
-import { getServiceRequest } from '../features/marketplace/marketplace-api'
-import type { ServiceRequest } from '../features/marketplace/marketplace-api'
-import { REQUEST_TYPE_LABELS, formatDay } from '../features/marketplace/labels'
+import { getRequest } from '../features/requests/requests-api'
+import type { ServiceRequest } from '../features/requests/requests-api'
+import { REQUEST_TYPE_LABELS, formatDay } from '../features/requests/labels'
 import { listMissions } from '../features/missions/missions-api'
 import type { Mission } from '../features/missions/missions-api'
 import {
@@ -69,7 +69,7 @@ export function MissionsPage() {
         setMe(profile)
 
         const requests = await Promise.allSettled(
-          missions.map((mission) => getServiceRequest(mission.requestId)),
+          missions.map((mission) => getRequest(mission.requestId)),
         )
         if (!active) return
 

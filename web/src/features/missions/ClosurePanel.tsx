@@ -2,7 +2,10 @@ import {
   AlertCircle,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   FileText,
+  MapPin,
+  Navigation,
   Plus,
   ShieldAlert,
   Trash2,
@@ -12,20 +15,29 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../../lib/api/client'
 import { Spinner } from '../../components/Spinner'
-import { formatDateTime } from '../marketplace/labels'
+import { ZoneMap } from '../../components/ZoneMap'
+import type { MapPoint } from '../../components/ZoneMap'
+import { formatDateTime } from '../requests/labels'
 import type { Mission } from './missions-api'
 import {
   acceptQuote,
   authorizeEmergency,
   closeMission,
+  createMissionEvent,
   createQuote,
   createServiceReport,
+  getMissionTracking,
   getServiceReport,
   listQuotes,
   rejectQuote,
+  shareMissionPosition,
+  startMission,
+  updateMissionChecklist,
 } from './closure-api'
 import type {
   ChecklistItem,
+  ChecklistResponse,
+  MissionTracking,
   Quote,
   ServiceReport,
 } from './closure-api'
@@ -50,6 +62,12 @@ interface ChecklistInput {
 function actionMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) return error.message
   return fallback
+}
+
+function formatEventType(type: string): string {
+  if (type === 'DEPARTED') return 'Départ du professionnel'
+  if (type === 'ARRIVED') return 'Arrivée sur place'
+  return type
 }
 
 function emptyQuoteLine(): QuoteLineInput {
@@ -108,7 +126,20 @@ export function ClosurePanel({
 
   const [reportSummary, setReportSummary] = useState('')
   const [checklist, setChecklist] = useState<ChecklistInput[]>([emptyChecklistItem()])
+  const [checklistSaved, setChecklistSaved] = useState<ChecklistItem[] | null>(null)
+  const [savingChecklist, setSavingChecklist] = useState(false)
   const [submittingReport, setSubmittingReport] = useState(false)
+
+  const [tracking, setTracking] = useState<MissionTracking | null>(null)
+  const [trackingLoading, setTrackingLoading] = useState(true)
+  const [trackingError, setTrackingError] = useState<string | null>(null)
+  const [eventBusy, setEventBusy] = useState<'DEPARTED' | 'ARRIVED' | null>(null)
+  const [startReason, setStartReason] = useState('')
+  const [starting, setStarting] = useState(false)
+  const [positionPoint, setPositionPoint] = useState<MapPoint | null>(null)
+  const [positionAccuracy, setPositionAccuracy] = useState('25')
+  const [positionConsent, setPositionConsent] = useState(false)
+  const [sharingPosition, setSharingPosition] = useState(false)
 
   const needsReport = mission.status === 'COMPLETED' || mission.status === 'CLOSED'
   const reportVisible = needsReport ? report : null
@@ -165,6 +196,28 @@ export function ClosurePanel({
       active = false
     }
   }, [mission.id, mission.status, needsReport])
+
+  useEffect(() => {
+    let active = true
+
+    getMissionTracking(mission.id)
+      .then((data) => {
+        if (!active) return
+        setTracking(data)
+        setTrackingError(null)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setTrackingError(actionMessage(cause, 'Le suivi n’a pas pu être chargé.'))
+      })
+      .finally(() => {
+        if (active) setTrackingLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [mission.id, mission.status])
 
   async function refreshAfter(notice: string) {
     setActionNotice(notice)
@@ -284,7 +337,85 @@ export function ClosurePanel({
     }
   }
 
-  async function handleCreateReport(event: FormEvent<HTMLFormElement>) {
+  async function handleStart(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setActionError(null)
+    setActionNotice(null)
+    setStarting(true)
+    try {
+      const updated = await startMission(mission.id, startReason.trim() || undefined)
+      setStartReason('')
+      const refreshed = await getMissionTracking(mission.id)
+      setTracking(refreshed)
+      await refreshAfter(
+        updated.status === 'WORK_AUTHORIZED'
+          ? 'Intervention démarrée : les travaux autorisés sont enregistrés.'
+          : 'Statut de la mission mis à jour.',
+      )
+    } catch (cause) {
+      setActionError(actionMessage(cause, 'Le démarrage n’a pas pu être enregistré.'))
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  async function handleEvent(type: 'DEPARTED' | 'ARRIVED') {
+    setEventBusy(type)
+    setActionError(null)
+    setActionNotice(null)
+    try {
+      await createMissionEvent(mission.id, type)
+      setTracking(await getMissionTracking(mission.id))
+      await refreshAfter(
+        type === 'DEPARTED' ? 'Départ enregistré.' : 'Arrivée enregistrée.',
+      )
+    } catch (cause) {
+      setActionError(actionMessage(cause, 'L’événement n’a pas pu être enregistré.'))
+    } finally {
+      setEventBusy(null)
+    }
+  }
+
+  async function handleSharePosition(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setActionError(null)
+    setActionNotice(null)
+
+    if (!positionPoint) {
+      setActionError('Choisissez un point sur la carte avant de partager.')
+      return
+    }
+    if (!positionConsent) {
+      setActionError('Votre accord est nécessaire avant le partage de position.')
+      return
+    }
+
+    const accuracy = Number(positionAccuracy)
+    if (!Number.isFinite(accuracy) || accuracy < 1 || accuracy > 10000) {
+      setActionError('La précision doit être comprise entre 1 et 10 000 mètres.')
+      return
+    }
+
+    setSharingPosition(true)
+    try {
+      const ack = await shareMissionPosition(mission.id, {
+        lat: positionPoint.lat,
+        lng: positionPoint.lng,
+        accuracyMeters: Math.round(accuracy),
+      })
+      setTracking(await getMissionTracking(mission.id))
+      setPositionConsent(false)
+      await refreshAfter(
+        `Position enregistrée avec ${ack.precisionDigits} décimales. Aucun historique brut n’est exposé.`,
+      )
+    } catch (cause) {
+      setActionError(actionMessage(cause, 'La position n’a pas pu être partagée.'))
+    } finally {
+      setSharingPosition(false)
+    }
+  }
+
+  async function handleSaveChecklist(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setActionError(null)
     setActionNotice(null)
@@ -294,17 +425,44 @@ export function ClosurePanel({
       critical: item.critical,
       passed: item.passed,
     }))
-
-    if (reportSummary.trim().length < 20) {
-      setActionError('Le résumé doit contenir au moins 20 caractères.')
-      return
-    }
     if (items.length === 0 || items.some((item) => !item.label)) {
       setActionError('Chaque point de la checklist doit avoir un libellé.')
       return
     }
     if (items.some((item) => item.critical && !item.passed)) {
-      setActionError('Un point critique non validé empêche le dépôt du compte rendu.')
+      setActionError('Un point critique non validé empêche de figer la checklist.')
+      return
+    }
+
+    setSavingChecklist(true)
+    try {
+      const saved: ChecklistResponse = await updateMissionChecklist(mission.id, items)
+      setChecklistSaved(saved.checklist)
+      await refreshAfter('Checklist enregistrée : elle est désormais figée pour le compte rendu.')
+    } catch (cause) {
+      setActionError(actionMessage(cause, 'La checklist n’a pas pu être enregistrée.'))
+    } finally {
+      setSavingChecklist(false)
+    }
+  }
+
+  async function handleCreateReport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setActionError(null)
+    setActionNotice(null)
+
+    if (!checklistSaved) {
+      setActionError('Figerez d’abord la checklist avant de déposer le compte rendu.')
+      return
+    }
+
+    const items = checklistSaved
+    if (reportSummary.trim().length < 20) {
+      setActionError('Le résumé doit contenir au moins 20 caractères.')
+      return
+    }
+    if (items.length === 0 || items.some((item) => item.critical && !item.passed)) {
+      setActionError('La checklist figée contient un point critique non validé.')
       return
     }
 
@@ -351,6 +509,14 @@ export function ClosurePanel({
     isClient && (mission.status === 'CODE_VERIFIED' || mission.status === 'PENDING_QUOTE')
   const canCreateReport =
     isProfessional && mission.status === 'WORK_AUTHORIZED' && !reportVisible
+  const canSaveChecklist = canCreateReport && checklistSaved === null
+  const canTrack =
+    mission.status === 'CODE_VERIFIED' ||
+    mission.status === 'PENDING_QUOTE' ||
+    mission.status === 'WORK_AUTHORIZED' ||
+    mission.status === 'COMPLETED'
+  const canStart = isProfessional && mission.status === 'WORK_AUTHORIZED'
+  const canSharePosition = isProfessional && canTrack
   const canClose = isClient && mission.status === 'COMPLETED' && reportVisible !== null
 
   return (
@@ -640,6 +806,163 @@ export function ClosurePanel({
         ) : null}
       </section>
 
+      <section className="dossier-card dossier-card--wide" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">
+          <Navigation size={18} aria-hidden="true" />
+          Suivi et autorisation des travaux
+        </h2>
+
+        {mission.status === 'WORK_AUTHORIZED' ? (
+          <div className="mission-authorization" role="status">
+            <CheckCircle2 size={18} aria-hidden="true" />
+            <span>
+              Travaux autorisés. Le professionnel peut préparer la checklist, démarrer
+              l’intervention et déposer le compte rendu.
+            </span>
+          </div>
+        ) : null}
+
+        {canStart ? (
+          <form className="mission-start" onSubmit={handleStart}>
+            <div className="field">
+              <label htmlFor="start-reason">Motif de démarrage (facultatif)</label>
+              <textarea
+                id="start-reason"
+                rows={2}
+                maxLength={1000}
+                value={startReason}
+                onChange={(event) => setStartReason(event.target.value)}
+              />
+            </div>
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              disabled={starting}
+            >
+              {starting ? <Spinner /> : <Navigation size={15} aria-hidden="true" />}
+              {starting ? 'Démarrage…' : 'Démarrer l’intervention'}
+            </button>
+          </form>
+        ) : null}
+
+        {!canTrack ? (
+          <p className="dossier-empty">
+            Le suivi apparaîtra après la vérification du code d’arrivée.
+          </p>
+        ) : trackingLoading ? (
+          <p className="dossier-empty" role="status">
+            Chargement du suivi…
+          </p>
+        ) : trackingError ? (
+          <p className="dossier-empty">{trackingError}</p>
+        ) : (
+          <>
+            {tracking?.latestPosition ? (
+              <p className="dossier-hint">
+                <MapPin size={14} aria-hidden="true" />
+                Dernière position connue : {tracking.latestPosition.lat.toFixed(3)},{' '}
+                {tracking.latestPosition.lng.toFixed(3)} ·{' '}
+                {formatDateTime(tracking.latestPosition.recordedAt)}. Le serveur ne conserve que
+                trois décimales et n’expose pas d’historique brut.
+              </p>
+            ) : (
+              <p className="dossier-hint">Aucune position partagée pour le moment.</p>
+            )}
+
+            {tracking && tracking.events.length > 0 ? (
+              <ul className="mission-events">
+                {tracking.events.map((event) => (
+                  <li key={event.id}>
+                    <strong>{formatEventType(event.type)}</strong>
+                    <span>{formatDateTime(event.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="dossier-empty">Aucun événement de déplacement enregistré.</p>
+            )}
+          </>
+        )}
+
+        {canSharePosition ? (
+          <div className="mission-tracking__actions">
+            <div className="market-cancel__actions">
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => void handleEvent('DEPARTED')}
+                disabled={eventBusy !== null}
+              >
+                {eventBusy === 'DEPARTED' ? (
+                  <Spinner />
+                ) : (
+                  <Navigation size={15} aria-hidden="true" />
+                )}
+                Signaler le départ
+              </button>
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => void handleEvent('ARRIVED')}
+                disabled={eventBusy !== null}
+              >
+                {eventBusy === 'ARRIVED' ? (
+                  <Spinner />
+                ) : (
+                  <MapPin size={15} aria-hidden="true" />
+                )}
+                Signaler l’arrivée
+              </button>
+            </div>
+
+            <form className="mission-position" onSubmit={handleSharePosition}>
+              <h3>Partager une position approximative</h3>
+              <p className="dossier-hint">
+                Déplacez le point ou utilisez la géolocalisation. Les coordonnées sont arrondies
+                et servent uniquement au suivi de la mission.
+              </p>
+              <ZoneMap
+                center={positionPoint}
+                radiusKm={1}
+                onPointChange={setPositionPoint}
+              />
+              <div className="mission-position__meta">
+                <div className="field">
+                  <label htmlFor="position-accuracy">Précision estimée (mètres)</label>
+                  <input
+                    id="position-accuracy"
+                    type="number"
+                    min={1}
+                    max={10000}
+                    step={1}
+                    value={positionAccuracy}
+                    onChange={(event) => setPositionAccuracy(event.target.value)}
+                    required
+                  />
+                </div>
+                <label className="market-check">
+                  <input
+                    type="checkbox"
+                    checked={positionConsent}
+                    onChange={(event) => setPositionConsent(event.target.checked)}
+                    required
+                  />
+                  J’accepte de partager cette position approximative avec le client.
+                </label>
+              </div>
+              <button
+                type="submit"
+                className="btn btn--primary btn--sm"
+                disabled={sharingPosition}
+              >
+                {sharingPosition ? <Spinner /> : <MapPin size={15} aria-hidden="true" />}
+                {sharingPosition ? 'Partage…' : 'Partager la position'}
+              </button>
+            </form>
+          </div>
+        ) : null}
+      </section>
+
       <section className="dossier-card" aria-labelledby="report-title">
         <h2 id="report-title">
           <ClipboardCheck size={18} aria-hidden="true" />
@@ -713,11 +1036,110 @@ export function ClosurePanel({
               </div>
             ) : null}
           </div>
-        ) : canCreateReport ? (
+        ) : canSaveChecklist ? (
+          <form className="report-checklist-form" onSubmit={handleSaveChecklist}>
+            <p className="dossier-hint">
+              Préparez la checklist avant le compte rendu. Un point critique non validé bloque
+              l’enregistrement.
+            </p>
+
+            {checklist.map((item, index) => (
+              <div className="report-checkline" key={index}>
+                <div className="field">
+                  <label htmlFor={`check-label-${index}`}>Point de contrôle</label>
+                  <input
+                    id={`check-label-${index}`}
+                    value={item.label}
+                    maxLength={200}
+                    placeholder="Consignation électrique"
+                    onChange={(event) =>
+                      setChecklist((current) =>
+                        current.map((entry, entryIndex) =>
+                          entryIndex === index
+                            ? { ...entry, label: event.target.value }
+                            : entry,
+                        ),
+                      )
+                    }
+                    required
+                  />
+                </div>
+                <label className="market-check">
+                  <input
+                    type="checkbox"
+                    checked={item.critical}
+                    onChange={(event) =>
+                      setChecklist((current) =>
+                        current.map((entry, entryIndex) =>
+                          entryIndex === index
+                            ? { ...entry, critical: event.target.checked }
+                            : entry,
+                        ),
+                      )
+                    }
+                  />
+                  Critique
+                </label>
+                <label className="market-check">
+                  <input
+                    type="checkbox"
+                    checked={item.passed}
+                    onChange={(event) =>
+                      setChecklist((current) =>
+                        current.map((entry, entryIndex) =>
+                          entryIndex === index
+                            ? { ...entry, passed: event.target.checked }
+                            : entry,
+                        ),
+                      )
+                    }
+                  />
+                  Validé
+                </label>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() =>
+                    setChecklist((current) =>
+                      current.length > 1
+                        ? current.filter((_, entryIndex) => entryIndex !== index)
+                        : current,
+                    )
+                  }
+                  disabled={checklist.length === 1}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                  Retirer
+                </button>
+              </div>
+            ))}
+
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => setChecklist((current) => [...current, emptyChecklistItem()])}
+            >
+              <Plus size={15} aria-hidden="true" />
+              Ajouter un point
+            </button>
+
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              disabled={savingChecklist}
+            >
+              {savingChecklist ? (
+                <Spinner />
+              ) : (
+                <ClipboardList size={15} aria-hidden="true" />
+              )}
+              {savingChecklist ? 'Enregistrement…' : 'Figer la checklist'}
+            </button>
+          </form>
+        ) : canCreateReport && checklistSaved ? (
           <form className="report-form" onSubmit={handleCreateReport}>
             <p className="dossier-hint">
-              Le compte rendu clôt l’intervention côté professionnel. Un point critique non
-              validé bloque le dépôt.
+              Le compte rendu clôt l’intervention côté professionnel. La checklist est figée.
             </p>
 
             <div className="field">
@@ -733,87 +1155,28 @@ export function ClosurePanel({
               />
             </div>
 
-            <div className="report-checklist-form">
-              {checklist.map((item, index) => (
-                <div className="report-checkline" key={index}>
-                  <div className="field">
-                    <label htmlFor={`check-label-${index}`}>Point de contrôle</label>
-                    <input
-                      id={`check-label-${index}`}
-                      value={item.label}
-                      maxLength={200}
-                      placeholder="Consignation électrique"
-                      onChange={(event) =>
-                        setChecklist((current) =>
-                          current.map((entry, entryIndex) =>
-                            entryIndex === index
-                              ? { ...entry, label: event.target.value }
-                              : entry,
-                          ),
-                        )
-                      }
-                      required
-                    />
-                  </div>
-                  <label className="market-check">
-                    <input
-                      type="checkbox"
-                      checked={item.critical}
-                      onChange={(event) =>
-                        setChecklist((current) =>
-                          current.map((entry, entryIndex) =>
-                            entryIndex === index
-                              ? { ...entry, critical: event.target.checked }
-                              : entry,
-                          ),
-                        )
-                      }
-                    />
-                    Critique
-                  </label>
-                  <label className="market-check">
-                    <input
-                      type="checkbox"
-                      checked={item.passed}
-                      onChange={(event) =>
-                        setChecklist((current) =>
-                          current.map((entry, entryIndex) =>
-                            entryIndex === index
-                              ? { ...entry, passed: event.target.checked }
-                              : entry,
-                          ),
-                        )
-                      }
-                    />
-                    Validé
-                  </label>
-                  <button
-                    type="button"
-                    className="btn btn--outline btn--sm"
-                    onClick={() =>
-                      setChecklist((current) =>
-                        current.length > 1
-                          ? current.filter((_, entryIndex) => entryIndex !== index)
-                          : current,
-                      )
-                    }
-                    disabled={checklist.length === 1}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                    Retirer
-                  </button>
-                </div>
+            <ul className="report-checklist report-checklist--frozen">
+              {checklistSaved.map((item, index) => (
+                <li
+                  key={`${item.label}-${index}`}
+                  className={item.passed ? 'report-check' : 'report-check report-check--failed'}
+                >
+                  {item.passed ? (
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                  ) : (
+                    <XCircle size={16} aria-hidden="true" />
+                  )}
+                  <span>{item.label}</span>
+                  {item.critical ? <span className="report-check__tag">Critique</span> : null}
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <button
-              type="button"
-              className="btn btn--outline btn--sm"
-              onClick={() => setChecklist((current) => [...current, emptyChecklistItem()])}
-            >
-              <Plus size={15} aria-hidden="true" />
-              Ajouter un point
-            </button>
+            <p className="dossier-hint">
+              <ClipboardList size={14} aria-hidden="true" />
+              Le contrat ne prévoit pas de champ photos dans le compte rendu. Les photos de
+              travaux doivent être ajoutées comme documents séparés si nécessaire.
+            </p>
 
             <button
               type="submit"

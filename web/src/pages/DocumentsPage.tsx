@@ -1,6 +1,7 @@
 ﻿import {
   AlertCircle,
   ArrowLeft,
+  BadgeCheck,
   CheckCircle2,
   Clock3,
   FileText,
@@ -15,11 +16,23 @@ import { ApiError } from '../lib/api/client'
 import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
 import {
+  certificationBadgeLabel,
+  documentStatusLabel,
+  documentTypeLabel,
+  expiringDocumentStatus,
+  formatDateTime,
   getDocumentUploadUrl,
+  getProfessionalProfile,
   listDocuments,
   uploadDocumentFile,
 } from '../features/session/session-api'
-import type { DocumentDto, DocumentType, DocumentContentType } from '../features/session/session-api'
+import type {
+  DocumentDto,
+  DocumentType,
+  DocumentContentType,
+  ProfessionalProfile,
+} from '../features/session/session-api'
+import '../styles/dossier.css'
 
 const DOC_TYPES: { value: DocumentType; label: string; hint: string }[] = [
   { value: 'ID_CARD', label: 'Carte d\u2019identité', hint: 'JPEG, PNG ou PDF, max 5 Mo.' },
@@ -53,27 +66,16 @@ const STATUS_ICON: Record<string, typeof CheckCircle2> = {
   EXPIRED: XCircle,
 }
 
-const STATUS_TONE: Record<string, string> = {
-  PENDING: 'pending',
-  SUBMITTED: 'pending',
-  APPROVED: 'verified',
-  REJECTED: 'refused',
-  EXPIRED: 'suspended',
+interface UploadAttempt {
+  file: File
+  type: DocumentType
+  contentType: DocumentContentType
 }
 
-function statusLabel(status: string): string {
-  const map: Record<string, string> = {
-    PENDING: 'En attente',
-    SUBMITTED: 'Soumis',
-    APPROVED: 'Approuvé',
-    REJECTED: 'Refusé',
-    EXPIRED: 'Expiré',
-  }
-  return map[status] ?? status
-}
-
-function typeLabel(type: string): string {
-  return DOC_TYPES.find((d) => d.value === type)?.label ?? type
+function statusTone(status: string): string {
+  if (status === 'APPROVED' || status === 'CERTIFIED' || status === 'VERIFIED') return 'verified'
+  if (status === 'REJECTED' || status === 'SUSPENDED' || status === 'EXPIRED') return 'refused'
+  return 'pending'
 }
 
 export function DocumentsPage() {
@@ -81,21 +83,26 @@ export function DocumentsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [docs, setDocs] = useState<DocumentDto[]>([])
+  const [profile, setProfile] = useState<ProfessionalProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   const [uploadType, setUploadType] = useState<DocumentType>('ID_CARD')
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null)
+  const [failedAttempt, setFailedAttempt] = useState<UploadAttempt | null>(null)
 
   useEffect(() => {
     let active = true
 
-    listDocuments()
-      .then((data) => {
-        if (active) setDocs(data)
+    Promise.all([listDocuments(), getProfessionalProfile()])
+      .then(([documents, existingProfile]) => {
+        if (!active) return
+        setDocs(documents)
+        setProfile(existingProfile)
       })
       .catch((cause) => {
         if (active)
@@ -114,12 +121,51 @@ export function DocumentsPage() {
     }
   }, [reloadKey])
 
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
-
+  async function runUpload(attempt: UploadAttempt) {
     setUploadError(null)
     setUploadSuccess(null)
+    setFailedAttempt(null)
+    setUploadProgress(0)
+    setUploading(true)
+
+    try {
+      const urlResult = await getDocumentUploadUrl({
+        type: attempt.type,
+        fileName: attempt.file.name,
+        contentType: attempt.contentType,
+        sizeBytes: attempt.file.size,
+      })
+
+      await uploadDocumentFile(
+        urlResult.uploadUrl,
+        attempt.file,
+        attempt.contentType,
+        (percent) => setUploadProgress(percent),
+        urlResult.method || 'PUT',
+      )
+
+      setUploadSuccess(`${documentTypeLabel(attempt.type)} déposé avec succès.`)
+      try {
+        const updated = await listDocuments()
+        setDocs(updated)
+      } catch {
+        setUploadSuccess('Document déposé. La liste sera actualisée au prochain chargement.')
+      }
+    } catch (cause) {
+      setUploadError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Le téléversement a échoué. Réessayez.',
+      )
+      setFailedAttempt(attempt)
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
 
     const contentType = MIME_MAP[file.type]
     if (!contentType) {
@@ -135,32 +181,8 @@ export function DocumentsPage() {
       return
     }
 
-    setUploading(true)
-    try {
-      const urlResult = await getDocumentUploadUrl({
-        type: uploadType,
-        fileName: file.name,
-        contentType,
-        sizeBytes: file.size,
-      })
-
-      await uploadDocumentFile(urlResult.uploadUrl, file, file.type)
-
-      setUploadSuccess(`${typeLabel(uploadType)} déposé avec succès.`)
-
-      // Rafraîchit la liste
-      const updated = await listDocuments()
-      setDocs(updated)
-    } catch (cause) {
-      setUploadError(
-        cause instanceof ApiError
-          ? cause.message
-          : 'Le téléversement a échoué. Réessayez.',
-      )
-    } finally {
-      setUploading(false)
-      event.target.value = ''
-    }
+    void runUpload({ file, type: uploadType, contentType })
+    event.target.value = ''
   }
 
   return (
@@ -175,6 +197,70 @@ export function DocumentsPage() {
           </p>
         </div>
       </div>
+
+      {profile ? (
+        <section className="dossier-card dossier-card--muted" aria-labelledby="dossier-status-title">
+          <h2 id="dossier-status-title">
+            <BadgeCheck size={18} aria-hidden="true" />
+            Suivi du dossier
+          </h2>
+          <div className="dossier-status">
+            <div className="dossier-status__row">
+              <span className="dossier-status__key">Statut brut</span>
+              <code className="dossier-status__raw">{profile.status}</code>
+            </div>
+            <div className="dossier-status__row">
+              <span className="dossier-status__key">Libellé du statut</span>
+              <span className="dossier-status__value">{profile.statusLabel}</span>
+            </div>
+            {profile.complementDueAt ? (
+              <div className="dossier-status__row">
+                <span className="dossier-status__key">Échéance de complément</span>
+                <time className="dossier-status__value" dateTime={profile.complementDueAt}>
+                  {formatDateTime(profile.complementDueAt)}
+                </time>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="dossier-certification">
+            <BadgeCheck size={18} aria-hidden="true" />
+            <div>
+              <span
+                className={`status-badge status-badge--${
+                  profile.certification.status === 'CERTIFIED' ? 'certified' : 'pending'
+                }`}
+              >
+                {certificationBadgeLabel(profile.certification)}
+              </span>
+              <p className="dossier-certification__note">
+                Badge de certification de la plateforme, pas un diplôme.
+              </p>
+            </div>
+          </div>
+
+          {profile.expiringDocuments.length > 0 ? (
+            <ul className="dossier-expiring">
+              {profile.expiringDocuments.map((item) => (
+                <li key={item.id}>
+                  <span className="dossier-expiring__id">{item.id}</span>
+                  <span className="dossier-status__value">
+                    {documentTypeLabel(item.type)} <code>{item.type}</code>
+                  </span>
+                  <span className="dossier-expiring__date">{formatDateTime(item.expiresAt)}</span>
+                  <span
+                    className={`status-badge status-badge--${statusTone(
+                      expiringDocumentStatus(item, docs),
+                    )}`}
+                  >
+                    {expiringDocumentStatus(item, docs)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
 
       {error ? (
         <DataError
@@ -236,11 +322,31 @@ export function DocumentsPage() {
           </div>
         </div>
 
+        {uploading || uploadProgress > 0 ? (
+          <div className="dossier-upload-progress" role="status" aria-live="polite">
+            <progress value={uploadProgress} max={100} aria-label="Progression du téléversement" />
+            <span>Téléversement : {uploadProgress} %</span>
+          </div>
+        ) : null}
+
         {uploadError ? (
           <div className="auth-alert auth-alert--error" role="alert" style={{ marginTop: 12 }}>
             <AlertCircle size={18} aria-hidden="true" />
             <span>{uploadError}</span>
           </div>
+        ) : null}
+
+        {uploadError && failedAttempt ? (
+          <button
+            type="button"
+            className="btn btn--outline dossier-upload-retry"
+            disabled={uploading}
+            onClick={() => {
+              void runUpload(failedAttempt)
+            }}
+          >
+            Réessayer
+          </button>
         ) : null}
 
         {uploadSuccess ? (
@@ -266,17 +372,20 @@ export function DocumentsPage() {
           <ul className="dossier-docs">
             {docs.map((doc) => {
               const Icon = STATUS_ICON[doc.status] ?? Clock3
-              const tone = STATUS_TONE[doc.status] ?? 'pending'
+              const tone = statusTone(doc.status)
               return (
                 <li key={doc.id} className="dossier-doc">
                   <FileText size={16} aria-hidden="true" className="dossier-doc__icon" />
                   <div className="dossier-doc__body">
-                    <span className="dossier-doc__name">{typeLabel(doc.type)}</span>
+                    <span className="dossier-doc__name">{documentTypeLabel(doc.type)}</span>
                     <span className="dossier-doc__file">{doc.fileName}</span>
+                    <span className="dossier-doc__meta">
+                      Statut brut : <code>{doc.status}</code> · {documentStatusLabel(doc.status)}
+                    </span>
                   </div>
                   <span className={`status-badge status-badge--${tone}`}>
                     <Icon size={13} aria-hidden="true" />
-                    {statusLabel(doc.status)}
+                    {documentStatusLabel(doc.status)}
                   </span>
                 </li>
               )

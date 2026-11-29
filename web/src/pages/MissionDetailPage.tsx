@@ -22,17 +22,17 @@ import { getMe } from '../features/session/session-api'
 import type { Me } from '../features/session/session-api'
 import {
   getPublicProfessional,
-  getServiceRequest,
-} from '../features/marketplace/marketplace-api'
+  getRequest,
+} from '../features/requests/requests-api'
 import type {
   PublicProfessional,
   ServiceRequest,
-} from '../features/marketplace/marketplace-api'
+} from '../features/requests/requests-api'
 import {
   REQUEST_TYPE_LABELS,
   URGENCY_LABELS,
   formatDateTime,
-} from '../features/marketplace/labels'
+} from '../features/requests/labels'
 import {
   deleteMessage,
   findConversationForMission,
@@ -56,8 +56,10 @@ import {
   MISSION_STATUS_TONES,
 } from '../features/missions/labels'
 import { ClosurePanel } from '../features/missions/ClosurePanel'
+import { useConversationSocket } from '../features/messaging/useConversationSocket'
 
 const POLL_INTERVAL_MS = 5000
+const SOCKET_POLL_INTERVAL_MS = 30000
 
 function actionMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError) return error.message
@@ -106,6 +108,24 @@ export function MissionDetailPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const lastMessageId = useRef<string | null>(null)
 
+  const socketStatus = useConversationSocket({
+    conversationId: conversation?.id ?? null,
+    onMessage: (message) => {
+      if (message.conversationId !== conversation?.id) return
+      setMessages((current) => {
+        if (current.some((item) => item.id === message.id)) return current
+        return [...current, message].sort((left, right) =>
+          left.createdAt.localeCompare(right.createdAt),
+        )
+      })
+      setMessagesError(null)
+      lastMessageId.current = message.id
+      if (conversation?.id) {
+        void markConversationRead(conversation.id, message.id).catch(() => undefined)
+      }
+    },
+  })
+
   useEffect(() => {
     let active = true
 
@@ -117,7 +137,7 @@ export function MissionDetailPage() {
         setMe(profile)
 
         const [requestResult, proResult, conversationResult] = await Promise.allSettled([
-          getServiceRequest(missionData.requestId),
+          getRequest(missionData.requestId),
           getPublicProfessional(missionData.professionalProfileId),
           findConversationForMission(missionData.id),
         ])
@@ -159,12 +179,15 @@ export function MissionDetailPage() {
     if (!conversationId) return
 
     let active = true
+    const activeConversationId: string = conversationId
+    const pollInterval =
+      socketStatus === 'connected' ? SOCKET_POLL_INTERVAL_MS : POLL_INTERVAL_MS
 
     async function markLastRead(items: Message[]) {
       const last = items[items.length - 1]
       if (!last) return
       try {
-        await markConversationRead(conversationId as string, last.id)
+        await markConversationRead(activeConversationId, last.id)
       } catch {
         // Le marquage de lecture est un confort : il ne bloque pas la lecture.
       }
@@ -202,13 +225,13 @@ export function MissionDetailPage() {
         .catch(() => {
           // Un échec de polling transitoire ne doit pas effacer l'historique.
         })
-    }, POLL_INTERVAL_MS)
+    }, pollInterval)
 
     return () => {
       active = false
       window.clearInterval(timer)
     }
-  }, [conversation?.id])
+  }, [conversation?.id, socketStatus])
 
   async function refreshMission() {
     const updated = await getMission(id)
@@ -528,6 +551,16 @@ export function MissionDetailPage() {
             Messagerie
           </h2>
 
+          {conversation ? (
+            <p className="chat-status" role="status">
+              {socketStatus === 'connected'
+                ? 'Temps réel actif. Rattrapage de sécurité toutes les 30 secondes.'
+                : socketStatus === 'connecting'
+                  ? 'Connexion au temps réel… Rattrapage automatique actif.'
+                  : 'Rattrapage automatique actif toutes les 5 secondes.'}
+            </p>
+          ) : null}
+
           {!conversation ? (
             <p className="dossier-empty">
               La conversation apparaîtra ici dès que la mission sera active. Elle est créée en
@@ -607,8 +640,8 @@ export function MissionDetailPage() {
               </form>
 
               <p className="dossier-hint">
-                Les messages sont rattachés à la mission et conservés pour la traçabilité. La
-                conversation se rafraîchit automatiquement toutes les 5 secondes.
+                Les messages sont rattachés à la mission et conservés pour la traçabilité. Le
+                rattrapage par curseur reste actif si le temps réel est indisponible.
               </p>
             </>
           )}
