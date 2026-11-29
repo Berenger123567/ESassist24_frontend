@@ -192,6 +192,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/evaluators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister les évaluateurs et leur charge */
+        get: operations["AdminEvaluationsController_listEvaluators"];
+        put?: never;
+        /**
+         * Créer une invitation d’évaluateur (alias)
+         * @deprecated
+         * @description Alias déprécié, utiliser POST /api/v1/admin/invitations avec role=EVALUATOR.
+         */
+        post: operations["AdminController_createEvaluator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/invitations/accept": {
         parameters: {
             query?: never;
@@ -290,11 +312,13 @@ export interface paths {
         /**
          * Profil professionnel et spécialités déclarées (compat)
          * @deprecated
+         * @description Route de compatibilité, utiliser GET /api/v1/pro/profile.
          */
         get: operations["ProfilesController_getProfessionalProfile"];
         /**
          * Créer ou mettre à jour le profil professionnel (compat)
          * @deprecated
+         * @description Route de compatibilité, utiliser PUT /api/v1/pro/profile.
          */
         put: operations["ProfilesController_updateProfessionalProfile"];
         post?: never;
@@ -314,6 +338,7 @@ export interface paths {
         /**
          * Profil professionnel (alias spec 8.2)
          * @deprecated
+         * @description Alias déprécié, utiliser GET /api/v1/pro/profile.
          */
         get: operations["ProfilesController_getProfessionalProfileSpec"];
         put?: never;
@@ -324,6 +349,7 @@ export interface paths {
         /**
          * Créer ou mettre à jour le profil professionnel (alias spec 8.2)
          * @deprecated
+         * @description Alias déprécié, utiliser PUT /api/v1/pro/profile.
          */
         patch: operations["ProfilesController_updateProfessionalProfileSpec"];
         trace?: never;
@@ -557,7 +583,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Lister mes appareils actifs
+         * @deprecated
+         * @description Alias de compatibilité, utiliser POST /api/v1/devices pour enregistrer un appareil.
+         */
+        get: operations["DevicesController_listActive"];
         put?: never;
         /** Enregistrer ou mettre à jour un appareil de notification */
         post: operations["DevicesController_register"];
@@ -610,7 +641,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        /**
+         * Marquer une notification comme lue (alias)
+         * @deprecated
+         * @description Alias déprécié, utiliser PATCH /api/v1/notifications/{id}/read.
+         */
+        post: operations["NotificationsController_markReadAlias"];
         delete?: never;
         options?: never;
         head?: never;
@@ -732,7 +768,12 @@ export interface paths {
         get: operations["AdminEvaluationGridsController_get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Désactiver une grille d’évaluation (alias)
+         * @deprecated
+         * @description Alias déprécié de la mise à jour PATCH avec active=false.
+         */
+        delete: operations["AdminEvaluationGridsController_deactivate"];
         options?: never;
         head?: never;
         /** Mettre à jour une grille d’évaluation */
@@ -749,23 +790,6 @@ export interface paths {
         get?: never;
         /** Remplacer les critères d’une grille (poids total 100) */
         put: operations["AdminEvaluationGridsController_replaceCriteria"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/evaluators": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lister les évaluateurs et leur charge */
-        get: operations["AdminEvaluationsController_listEvaluators"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -839,7 +863,12 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Enregistrer les notes d’une évaluation (alias)
+         * @deprecated
+         * @description Alias déprécié, utiliser PUT /api/v1/evaluator/assignments/{id}/results.
+         */
+        patch: operations["EvaluatorEvaluationsController_patchResults"];
         trace?: never;
     };
     "/api/v1/evaluator/assignments/{id}/results": {
@@ -886,7 +915,493 @@ export interface paths {
         /** Badge de certification du professionnel connecté */
         get: operations["ProCertificationController_get"];
         put?: never;
+        /**
+         * Badge de certification du professionnel connecté (alias)
+         * @deprecated
+         * @description Alias déprécié, utiliser GET /api/v1/pro/certification.
+         */
+        post: operations["ProCertificationController_getAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Déclarer une panne avec zone approximative et photos */
+        post: operations["ServiceRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-requests/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister mes demandes de panne */
+        get: operations["ServiceRequestsController_listMine"];
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Détail d’une demande de panne */
+        get: operations["ServiceRequestsController_getById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/service-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Annuler une demande de panne */
+        post: operations["ServiceRequestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/professionals/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rechercher des professionnels vérifiés ou certifiés par zone */
+        get: operations["ProfessionalDirectoryController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/professionals/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister mes professionnels favoris */
+        get: operations["ProfessionalDirectoryController_listFavorites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/professionals/{id}/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fiche publique sans adresse ni pièce justificative */
+        get: operations["ProfessionalDirectoryController_getPublicProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/professionals/{id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter un professionnel aux favoris */
+        post: operations["ProfessionalDirectoryController_addFavorite"];
+        /** Retirer un professionnel des favoris */
+        delete: operations["ProfessionalDirectoryController_removeFavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pro/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mettre à jour ma disponibilité publique */
+        patch: operations["ProfessionalDirectoryController_updateAvailability"];
+        trace?: never;
+    };
+    "/api/v1/service-requests/{id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister les propositions reçues */
+        get: operations["MissionsController_listProposals"];
+        put?: never;
+        /** Proposer ses services sur une demande */
+        post: operations["MissionsController_createProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposals/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepter une proposition et créer la mission */
+        post: operations["MissionsController_acceptProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister mes missions */
+        get: operations["MissionsController_listMissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Détail d’une mission */
+        get: operations["MissionsController_getMission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/arrival-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Générer un code d’arrivée à usage unique */
+        post: operations["MissionsController_generateArrivalCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/arrival-code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vérifier le code d’arrivée côté client */
+        post: operations["MissionsController_verifyArrivalCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Changer d’intervenant avec traçabilité */
+        post: operations["MissionsController_reassign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister mes conversations */
+        get: operations["ConversationsController_listConversations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire les messages avec rattrapage par curseur */
+        get: operations["ConversationsController_listMessages"];
+        put?: never;
+        /** Envoyer un message et diffuser via WebSocket */
+        post: operations["ConversationsController_sendMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marquer un message comme lu */
+        post: operations["ConversationsController_markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{id}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Supprimer logiquement un message */
+        delete: operations["ConversationsController_deleteMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister les devis d’une mission */
+        get: operations["ClosureController_listQuotes"];
+        put?: never;
+        /** Déposer une nouvelle version de devis */
+        post: operations["ClosureController_createQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quotes/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepter un devis et autoriser les travaux */
+        post: operations["ClosureController_acceptQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quotes/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuser un devis */
+        post: operations["ClosureController_rejectQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/authorize-emergency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Autoriser une intervention urgente sans devis */
+        post: operations["ClosureController_authorizeEmergency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tracer départ/arrivée */
+        post: operations["ClosureController_createEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enregistrer une position approximative */
+        post: operations["ClosureController_createPosition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire le rapport d’intervention */
+        get: operations["ClosureController_getReport"];
+        put?: never;
+        /** Déposer le rapport et passer la mission en COMPLETED */
+        post: operations["ClosureController_createReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clôturer une mission terminée */
+        post: operations["ClosureController_closeMission"];
         delete?: never;
         options?: never;
         head?: never;
@@ -897,9 +1412,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        ErrorCode: "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR" | "OTP_INVALID" | "OTP_EXPIRED" | "OTP_RATE_LIMITED" | "AUTH_REFRESH_INVALID" | "AUTH_SESSION_REVOKED" | "AUTH_CSRF_INVALID" | "ACCOUNT_SUSPENDED" | "ACCOUNT_DELETED" | "SPECIALTY_NOT_FOUND" | "ZONE_NOT_FOUND" | "DOCUMENT_NOT_OWNED" | "PROFESSIONAL_PROFILE_NOT_FOUND" | "INVALID_STATUS_TRANSITION" | "APP_VERSION_TOO_OLD" | "AUTH_INVALID_CREDENTIALS" | "AUTH_MFA_INVALID" | "AUTH_MFA_EXPIRED" | "AUTH_ACCOUNT_LOCKED" | "ADMIN_INVITATION_INVALID" | "ADMIN_INVITATION_EXPIRED" | "ADMIN_INVITATION_ALREADY_USED" | "PASSWORD_WEAK" | "DATA_REQUEST_NOT_FOUND" | "DOCUMENT_NOT_FOUND" | "DOCUMENT_NOT_READY" | "DOCUMENT_INVALID_MIME" | "DOCUMENT_TOO_LARGE" | "DOCUMENT_SIGNATURE_INVALID" | "DOCUMENT_URL_EXPIRED" | "DOCUMENT_NOT_AVAILABLE" | "IP_NOT_ALLOWED" | "IDEMPOTENCY_CONFLICT" | "VERIFICATION_CONFLICT" | "EVALUATION_GRID_NOT_FOUND" | "EVALUATION_GRID_LOCKED" | "EVALUATION_GRID_INACTIVE" | "EVALUATION_GRID_CRITERIA_INVALID" | "EVALUATION_ASSIGNMENT_NOT_FOUND" | "EVALUATION_ALREADY_ASSIGNED" | "EVALUATION_NOT_ASSIGNED_TO_EVALUATOR" | "EVALUATION_ALREADY_SUBMITTED" | "EVALUATION_INCOMPLETE" | "EVALUATION_SCORE_INVALID" | "EVALUATION_PROFILE_NOT_VERIFIED" | "EVALUATION_DUE_DATE_INVALID" | "EVALUATOR_NOT_FOUND" | "CERTIFICATION_NOT_ELIGIBLE" | "SERVICE_REQUEST_NOT_FOUND" | "SERVICE_REQUEST_NOT_OWNED" | "SERVICE_REQUEST_NOT_CANCELLABLE" | "DOCUMENT_NOT_BREAKDOWN_PHOTO" | "PROFESSIONAL_NOT_ELIGIBLE" | "FAVORITE_ALREADY_EXISTS" | "FAVORITE_NOT_FOUND" | "PROPOSAL_NOT_FOUND" | "PROPOSAL_NOT_OWNED" | "PROPOSAL_ALREADY_EXISTS" | "PROPOSAL_REQUEST_CLOSED" | "MISSION_NOT_FOUND" | "MISSION_NOT_PARTICIPANT" | "MISSION_INVALID_TRANSITION" | "MISSION_NOT_COMPLETED" | "MISSION_ALREADY_CLOSED" | "ARRIVAL_CODE_NOT_READY" | "ARRIVAL_CODE_INVALID" | "ARRIVAL_CODE_EXPIRED" | "ARRIVAL_CODE_ALREADY_USED" | "ARRIVAL_CODE_MAX_ATTEMPTS" | "CONVERSATION_NOT_FOUND" | "CONVERSATION_NOT_PARTICIPANT" | "MESSAGE_NOT_FOUND" | "MESSAGE_NOT_OWNED" | "QUOTE_NOT_FOUND" | "QUOTE_NOT_OWNED" | "QUOTE_EXPIRED" | "QUOTE_SUPERSEDED" | "QUOTE_NOT_SUBMITTED" | "QUOTE_VERSION_CONFLICT" | "WORK_NOT_AUTHORIZED" | "MISSION_ALREADY_COMPLETED" | "POSITION_TOO_SOON" | "POSITION_NOT_ALLOWED" | "REPORT_NOT_FOUND" | "REPORT_INCOMPLETE" | "CHECKLIST_CRITICAL_FAILED";
         ErrorBodyDto: {
             /** @example VALIDATION_ERROR */
-            code: string;
+            code: components["schemas"]["ErrorCode"];
             /** @example Les données envoyées sont invalides. */
             message: string;
             details?: {
@@ -969,13 +1486,10 @@ export interface components {
             /** @description Identifiant appareil (mobile/web) */
             deviceId?: string;
         };
-        AdminLoginDto: {
-            /** @example +22997000000 */
-            phone: string;
-            /** @example AdminTest123! */
-            password: string;
-            /** @description Identifiant appareil (mobile/web) */
-            deviceId?: string;
+        AdminMfaChallengeResponseDto: {
+            /** @enum {boolean} */
+            mfaRequired: true;
+            mfaToken: string;
         };
         AdminSessionResponseDto: {
             accessToken: string;
@@ -991,8 +1505,16 @@ export interface components {
             isNewUser?: boolean;
             /** @description Jeton CSRF retourné pour le mode web */
             csrfToken?: string;
-            /** @example false */
-            mfaRequired: boolean;
+            /** @enum {boolean} */
+            mfaRequired: false;
+        };
+        AdminLoginDto: {
+            /** @example +22997000000 */
+            phone: string;
+            /** @example AdminTest123! */
+            password: string;
+            /** @description Identifiant appareil (mobile/web) */
+            deviceId?: string;
         };
         AdminMfaVerifyDto: {
             /** @description Jeton de défi MFA retourné par /admin/auth/login */
@@ -1030,7 +1552,7 @@ export interface components {
             /** @example +22997000000 */
             phone: string;
             /** Format: email */
-            email?: Record<string, never> | null;
+            email?: string | null;
             /** @enum {string} */
             role: "ADMIN" | "EVALUATOR";
             /** @example PENDING */
@@ -1038,11 +1560,11 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
-            acceptedAt?: Record<string, never> | null;
+            acceptedAt?: string | null;
             /** Format: date-time */
-            revokedAt?: Record<string, never> | null;
+            revokedAt?: string | null;
             /** Format: uuid */
-            invitedByUserId?: Record<string, never> | null;
+            invitedByUserId?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** @description Jeton d’invitation à transmettre une seule fois */
@@ -1056,7 +1578,7 @@ export interface components {
             /** @example +22997000000 */
             phone: string;
             /** Format: email */
-            email?: Record<string, never> | null;
+            email?: string | null;
             /** @enum {string} */
             role: "ADMIN" | "EVALUATOR";
             /** @example PENDING */
@@ -1064,13 +1586,19 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             /** Format: date-time */
-            acceptedAt?: Record<string, never> | null;
+            acceptedAt?: string | null;
             /** Format: date-time */
-            revokedAt?: Record<string, never> | null;
+            revokedAt?: string | null;
             /** Format: uuid */
-            invitedByUserId?: Record<string, never> | null;
+            invitedByUserId?: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        CreateEvaluatorDto: {
+            /** @example +22997000000 */
+            phone: string;
+            /** Format: email */
+            email?: string;
         };
         AcceptAdminInvitationDto: {
             /** @description Jeton brut transmis dans le lien d’invitation */
@@ -1099,24 +1627,28 @@ export interface components {
         };
         AuditLogResponseDto: {
             id: string;
-            actorId?: Record<string, never> | null;
-            actorRole?: Record<string, never> | null;
+            actorId?: string | null;
+            actorRole?: string | null;
             action: string;
-            targetType?: Record<string, never> | null;
-            targetId?: Record<string, never> | null;
-            before?: Record<string, never> | null;
-            after?: Record<string, never> | null;
-            ip?: Record<string, never> | null;
-            requestId?: Record<string, never> | null;
+            targetType?: string | null;
+            targetId?: string | null;
+            before?: {
+                [key: string]: unknown;
+            } | null;
+            after?: {
+                [key: string]: unknown;
+            } | null;
+            ip?: string | null;
+            requestId?: string | null;
             /** @enum {string} */
             result: "SUCCESS" | "DENIED";
-            reason?: Record<string, never> | null;
+            reason?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
         AuditLogPageDto: {
             data: components["schemas"]["AuditLogResponseDto"][];
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         ZoneSummaryDto: {
             /** Format: uuid */
@@ -1133,12 +1665,12 @@ export interface components {
             id: string;
             /** @example +22997000000 */
             phone: string;
-            firstName?: Record<string, never> | null;
-            lastName?: Record<string, never> | null;
+            firstName?: string | null;
+            lastName?: string | null;
             /** @example ACTIVE */
             status: string;
             /** Format: uuid */
-            photoDocumentId?: Record<string, never> | null;
+            photoDocumentId?: string | null;
             zone?: components["schemas"]["ZoneSummaryDto"] | null;
             /**
              * @example [
@@ -1170,9 +1702,9 @@ export interface components {
         CertificationSummaryDto: {
             /** @example CERTIFIED */
             status: string;
-            label?: Record<string, never> | null;
+            label?: string | null;
             /** Format: date-time */
-            certifiedAt?: Record<string, never> | null;
+            certifiedAt?: string | null;
             /** @example false */
             isDiploma: boolean;
         };
@@ -1182,7 +1714,7 @@ export interface components {
             /** @example ID_CARD */
             type: string;
             /** Format: date-time */
-            expiresAt: Record<string, never> | null;
+            expiresAt: string | null;
         };
         ProfessionalSpecialtyDto: {
             /** Format: uuid */
@@ -1204,16 +1736,16 @@ export interface components {
             certification: components["schemas"]["CertificationSummaryDto"];
             /** @example 8 */
             experienceYears: number;
-            bio?: Record<string, never> | null;
+            bio?: string | null;
             /** Format: date-time */
             submittedAt: string;
             /** Format: date-time */
-            decidedAt?: Record<string, never> | null;
-            decisionReason?: Record<string, never> | null;
+            decidedAt?: string | null;
+            decisionReason?: string | null;
             /** Format: date-time */
-            complementRequestedAt?: Record<string, never> | null;
+            complementRequestedAt?: string | null;
             /** Format: date-time */
-            complementDueAt?: Record<string, never> | null;
+            complementDueAt?: string | null;
             /** @example 1 */
             submissionCount: number;
             expiringDocuments: components["schemas"]["ExpiringDocumentDto"][];
@@ -1244,7 +1776,7 @@ export interface components {
         SpecialtyListDto: {
             data: components["schemas"]["SpecialtyDto"][];
             /** @example null */
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         NearbyZoneDto: {
             /** Format: uuid */
@@ -1261,7 +1793,7 @@ export interface components {
         NearbyZoneListDto: {
             data: components["schemas"]["NearbyZoneDto"][];
             /** @example null */
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         ZoneDto: {
             /** Format: uuid */
@@ -1275,7 +1807,7 @@ export interface components {
         };
         ZoneListDto: {
             data: components["schemas"]["ZoneDto"][];
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         /** @enum {string} */
         DataRequestType: "EXPORT" | "RECTIFICATION" | "DELETION";
@@ -1294,12 +1826,12 @@ export interface components {
             userId: string;
             type: components["schemas"]["DataRequestType"];
             status: components["schemas"]["DataRequestStatus"];
-            details?: Record<string, never> | null;
-            resolutionNote?: Record<string, never> | null;
+            details?: string | null;
+            resolutionNote?: string | null;
             /** Format: date-time */
             requestedAt: string;
             /** Format: date-time */
-            resolvedAt?: Record<string, never> | null;
+            resolvedAt?: string | null;
         };
         AdminDataRequestResponseDto: {
             /** Format: uuid */
@@ -1308,12 +1840,12 @@ export interface components {
             userId: string;
             type: components["schemas"]["DataRequestType"];
             status: components["schemas"]["DataRequestStatus"];
-            details?: Record<string, never> | null;
-            resolutionNote?: Record<string, never> | null;
+            details?: string | null;
+            resolutionNote?: string | null;
             /** Format: date-time */
             requestedAt: string;
             /** Format: date-time */
-            resolvedAt?: Record<string, never> | null;
+            resolvedAt?: string | null;
             /** @example +22997000000 */
             userPhone: string;
         };
@@ -1324,7 +1856,7 @@ export interface components {
         };
         CreateDocumentUploadUrlDto: {
             /** @enum {string} */
-            type: "ID_CARD" | "PROFILE_PHOTO" | "DIPLOMA" | "PROFESSIONAL_CERTIFICATE" | "REFERENCE_LETTER" | "WORK_PHOTO";
+            type: "ID_CARD" | "PROFILE_PHOTO" | "DIPLOMA" | "PROFESSIONAL_CERTIFICATE" | "REFERENCE_LETTER" | "WORK_PHOTO" | "BREAKDOWN_PHOTO";
             /** @example diplome.pdf */
             fileName: string;
             /**
@@ -1368,18 +1900,18 @@ export interface components {
             /** Format: uuid */
             ownerId: string;
             /** @enum {string} */
-            type: "ID_CARD" | "PROFILE_PHOTO" | "DIPLOMA" | "PROFESSIONAL_CERTIFICATE" | "REFERENCE_LETTER" | "WORK_PHOTO";
+            type: "ID_CARD" | "PROFILE_PHOTO" | "DIPLOMA" | "PROFESSIONAL_CERTIFICATE" | "REFERENCE_LETTER" | "WORK_PHOTO" | "BREAKDOWN_PHOTO";
             /** @enum {string} */
             status: "PENDING" | "SUBMITTED" | "APPROVED" | "REJECTED" | "EXPIRED";
             fileName: string;
             contentType: string;
-            detectedContentType?: Record<string, never> | null;
+            detectedContentType?: string | null;
             sizeBytes: number;
-            sha256?: Record<string, never> | null;
+            sha256?: string | null;
             /** Format: date-time */
-            uploadedAt?: Record<string, never> | null;
+            uploadedAt?: string | null;
             /** Format: date-time */
-            expiresAt?: Record<string, never> | null;
+            expiresAt?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1403,23 +1935,12 @@ export interface components {
             /** @enum {string} */
             type: "UPLOADED" | "APPROVED" | "REJECTED" | "EXPIRED" | "ACCESSED" | "VIEW_LINK_ISSUED";
             /** Format: uuid */
-            actorId?: Record<string, never> | null;
-            metadata?: Record<string, never> | null;
+            actorId?: string | null;
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
             /** Format: date-time */
             createdAt: string;
-        };
-        RegisterDeviceDto: {
-            deviceId: string;
-            /** @enum {string} */
-            platform: "WEB" | "ANDROID" | "IOS";
-            /** @enum {string} */
-            pushProvider?: "FCM" | "WEB_PUSH" | "EXPO";
-            pushToken?: string;
-            pushSubscription?: Record<string, never>;
-            appVersion?: string;
-            osVersion?: string;
-            locale?: string;
-            notificationsEnabled?: boolean;
         };
         DeviceResponseDto: {
             id: string;
@@ -1437,23 +1958,37 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        RegisterDeviceDto: {
+            deviceId: string;
+            /** @enum {string} */
+            platform: "WEB" | "ANDROID" | "IOS";
+            /** @enum {string} */
+            pushProvider?: "FCM" | "WEB_PUSH" | "EXPO";
+            pushToken?: string;
+            pushSubscription?: Record<string, never>;
+            appVersion?: string;
+            osVersion?: string;
+            locale?: string;
+            notificationsEnabled?: boolean;
+        };
         NotificationResponseDto: {
             id: string;
             /** @enum {string} */
-            type: "VERIFICATION_APPROVED" | "VERIFICATION_REFUSED" | "COMPLEMENT_REQUESTED" | "DOCUMENT_EXPIRING" | "DOCUMENT_EXPIRED" | "ADMIN_DOCUMENT_EXPIRING" | "EVALUATION_ASSIGNED" | "EVALUATION_SUBMITTED" | "CERTIFICATION_OBTAINED";
+            type: "VERIFICATION_APPROVED" | "VERIFICATION_REFUSED" | "COMPLEMENT_REQUESTED" | "DOCUMENT_EXPIRING" | "DOCUMENT_EXPIRED" | "ADMIN_DOCUMENT_EXPIRING" | "EVALUATION_ASSIGNED" | "EVALUATION_SUBMITTED" | "CERTIFICATION_OBTAINED" | "SERVICE_REQUEST_CREATED" | "SERVICE_REQUEST_CANCELLED" | "PROPOSAL_RECEIVED" | "PROPOSAL_ACCEPTED" | "MISSION_CREATED" | "ARRIVAL_CODE_READY" | "ARRIVAL_CODE_VERIFIED" | "PROFESSIONAL_REASSIGNED" | "MESSAGE_RECEIVED" | "QUOTE_SUBMITTED" | "QUOTE_ACCEPTED" | "QUOTE_REJECTED" | "WORK_AUTHORIZED" | "MISSION_COMPLETED" | "REPORT_READY" | "MISSION_CLOSED";
             title: string;
             body: string;
-            entityId?: Record<string, never> | null;
-            route?: Record<string, never> | null;
+            entityId?: string | null;
+            route?: string | null;
             /** @enum {string} */
             status: "PENDING" | "SENT" | "FAILED" | "READ";
-            readAt?: Record<string, never> | null;
+            /** Format: date-time */
+            readAt?: string | null;
             /** Format: date-time */
             createdAt: string;
         };
         NotificationPageDto: {
             data: components["schemas"]["NotificationResponseDto"][];
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         VerificationDocumentDto: {
             id: string;
@@ -1461,8 +1996,10 @@ export interface components {
             /** @enum {string} */
             status: "PENDING" | "SUBMITTED" | "APPROVED" | "REJECTED" | "EXPIRED";
             fileName: string;
-            uploadedAt?: Record<string, never> | null;
-            expiresAt?: Record<string, never> | null;
+            /** Format: date-time */
+            uploadedAt?: string | null;
+            /** Format: date-time */
+            expiresAt?: string | null;
         };
         VerificationSummaryDto: {
             id: string;
@@ -1482,7 +2019,7 @@ export interface components {
         };
         VerificationPageDto: {
             data: components["schemas"]["VerificationSummaryDto"][];
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         VerificationDetailDto: {
             id: string;
@@ -1499,14 +2036,17 @@ export interface components {
             specialties: string[];
             zones: string[];
             documents: components["schemas"]["VerificationDocumentDto"][];
-            firstName?: Record<string, never> | null;
-            lastName?: Record<string, never> | null;
+            firstName?: string | null;
+            lastName?: string | null;
             experienceYears: number;
-            bio?: Record<string, never> | null;
-            decidedAt?: Record<string, never> | null;
-            decisionReason?: Record<string, never> | null;
-            complementRequestedAt?: Record<string, never> | null;
-            complementDueAt?: Record<string, never> | null;
+            bio?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+            decisionReason?: string | null;
+            /** Format: date-time */
+            complementRequestedAt?: string | null;
+            /** Format: date-time */
+            complementDueAt?: string | null;
         };
         VerificationDecisionDto: {
             /** @enum {string} */
@@ -1523,8 +2063,19 @@ export interface components {
             decision: "VERIFIED" | "REFUSED" | "COMPLEMENT_REQUESTED";
             /** @enum {string} */
             profileStatus: "PENDING" | "VERIFIED" | "CERTIFIED" | "SUSPENDED" | "REFUSED";
-            complementDueAt?: Record<string, never> | null;
+            /** Format: date-time */
+            complementDueAt?: string | null;
             replayed: boolean;
+        };
+        DocumentViewUrlResponseDto: {
+            /** Format: uuid */
+            documentId: string;
+            /** @example /api/v1/admin/documents/view/eyJwdXJwb3NlIjoi.view.signature */
+            viewUrl: string;
+            /** @example GET */
+            method: string;
+            /** @example 300 */
+            expiresInSeconds: number;
         };
         EvaluationCriterionResponseDto: {
             /** Format: uuid */
@@ -1533,7 +2084,7 @@ export interface components {
             code: string;
             /** @example Sécurité électrique */
             label: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
             /** @example 30 */
             weight: number;
             /** @example 0 */
@@ -1552,7 +2103,7 @@ export interface components {
             code: string;
             /** @example Grille électricité bâtiment */
             label: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
             /** @example 1 */
             version: number;
             /** @example 70 */
@@ -1609,8 +2160,8 @@ export interface components {
             userId: string;
             /** @example +22900000000 */
             phone: string;
-            firstName?: Record<string, never> | null;
-            lastName?: Record<string, never> | null;
+            firstName?: string | null;
+            lastName?: string | null;
             /** @example 2 */
             activeAssignments: number;
             /** @example 5 */
@@ -1642,8 +2193,8 @@ export interface components {
             id: string;
             /** @example +22900000000 */
             phone: string;
-            firstName?: Record<string, never> | null;
-            lastName?: Record<string, never> | null;
+            firstName?: string | null;
+            lastName?: string | null;
         };
         EvaluationResultResponseDto: {
             /** Format: uuid */
@@ -1658,7 +2209,7 @@ export interface components {
             score: number;
             /** @example 30 */
             maxScore: number;
-            comment?: Record<string, never> | null;
+            comment?: string | null;
             /** Format: date-time */
             updatedAt: string;
         };
@@ -1678,10 +2229,10 @@ export interface components {
             /** @enum {string} */
             status: "ASSIGNED" | "IN_PROGRESS" | "SUBMITTED";
             /** Format: date-time */
-            dueAt?: Record<string, never> | null;
-            notes?: Record<string, never> | null;
+            dueAt?: string | null;
+            notes?: string | null;
             /** Format: date-time */
-            submittedAt?: Record<string, never> | null;
+            submittedAt?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1696,7 +2247,7 @@ export interface components {
         EvaluationAssignmentPageDto: {
             data: components["schemas"]["EvaluationAssignmentResponseDto"][];
             /** Format: uuid */
-            nextCursor?: Record<string, never> | null;
+            nextCursor?: string | null;
         };
         CreateEvaluationAssignmentDto: {
             /** Format: uuid */
@@ -1718,6 +2269,27 @@ export interface components {
         };
         SaveEvaluationResultsDto: {
             results: components["schemas"]["EvaluationResultInputDto"][];
+        };
+        EvaluationResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "ASSIGNED" | "IN_PROGRESS" | "SUBMITTED";
+            /** Format: date-time */
+            dueAt?: string | null;
+            notes?: string | null;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            grid: components["schemas"]["EvaluationGridSummaryDto"];
+            profile: components["schemas"]["EvaluationProfileSummaryDto"];
+            evaluator: components["schemas"]["EvaluationEvaluatorSummaryDto"];
+            criteria: components["schemas"]["EvaluationCriterionResponseDto"][];
+            results: components["schemas"]["EvaluationResultResponseDto"][];
+            submission?: components["schemas"]["EvaluationSubmissionResponseDto"] | null;
         };
         CertificationBadgeDto: {
             /** @example Certifié ÉLECTRO ASSIST */
@@ -1744,13 +2316,347 @@ export interface components {
         CertificationResponseDto: {
             /** @example CERTIFIED */
             status: string;
-            label?: Record<string, never> | null;
+            label?: string | null;
             /** @example false */
             isDiploma: boolean;
             /** Format: date-time */
-            certifiedAt?: Record<string, never> | null;
+            certifiedAt?: string | null;
             badge?: components["schemas"]["CertificationBadgeDto"] | null;
             evaluation?: components["schemas"]["CertificationEvaluationDto"] | null;
+        };
+        CreateServiceRequestDto: {
+            /** @enum {string} */
+            type: "ELECTRICAL_FAILURE" | "GENERATOR_FAILURE" | "SOLAR_FAILURE" | "PANEL_FAILURE" | "OTHER";
+            /** @enum {string} */
+            urgency: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            /**
+             * Format: uuid
+             * @description Zone approximative de la panne
+             */
+            zoneId: string;
+            /** @example Coupure générale dans l’appartement. */
+            description: string;
+            photoDocumentIds?: string[];
+        };
+        ServiceRequestResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            /** @enum {string} */
+            type: "ELECTRICAL_FAILURE" | "GENERATOR_FAILURE" | "SOLAR_FAILURE" | "PANEL_FAILURE" | "OTHER";
+            /** @enum {string} */
+            urgency: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+            /** Format: uuid */
+            zoneId: string;
+            description: string;
+            /** @enum {string} */
+            status: "OPEN" | "MATCHED" | "ACCEPTED" | "CANCELLED" | "COMPLETED";
+            photoDocumentIds: string[];
+            /** Format: date-time */
+            cancelledAt?: string | null;
+            zone: components["schemas"]["ZoneSummaryDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ServiceRequestPageDto: {
+            data: components["schemas"]["ServiceRequestResponseDto"][];
+            nextCursor?: string | null;
+        };
+        PublicSpecialtyDto: {
+            /** @example SOLAR_PV */
+            code: string;
+            /** @example Solaire photovoltaïque */
+            label: string;
+        };
+        PublicZoneDto: {
+            /** @example BJ-LIT-COTONOU */
+            code: string;
+            /** @example Cotonou */
+            name: string;
+            /** @example Littoral */
+            department: string;
+        };
+        PublicProfessionalProfileDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Jean D. */
+            displayName: string;
+            /** @enum {string} */
+            status: "VERIFIED" | "CERTIFIED";
+            certificationLabel?: string | null;
+            /** Format: date-time */
+            certifiedAt?: string | null;
+            /** @example 8 */
+            experienceYears: number;
+            bio?: string | null;
+            specialties: components["schemas"]["PublicSpecialtyDto"][];
+            zones: components["schemas"]["PublicZoneDto"][];
+            /** @enum {string} */
+            availabilityStatus: "AVAILABLE" | "BUSY" | "UNAVAILABLE";
+            /** Format: date-time */
+            availableFrom?: string | null;
+            /** Format: date-time */
+            availableUntil?: string | null;
+            /** @example 1250 */
+            distanceMeters?: number | null;
+        };
+        ProfessionalSearchResponseDto: {
+            data: components["schemas"]["PublicProfessionalProfileDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        FavoriteResponseDto: {
+            /** Format: uuid */
+            professionalProfileId: string;
+            /** Format: date-time */
+            createdAt: string;
+            profile?: components["schemas"]["PublicProfessionalProfileDto"];
+        };
+        FavoritePageDto: {
+            data: components["schemas"]["FavoriteResponseDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        UpdateAvailabilityDto: {
+            /** @enum {string} */
+            status: "AVAILABLE" | "BUSY" | "UNAVAILABLE";
+            /** Format: date-time */
+            availableFrom?: string | null;
+            /** Format: date-time */
+            availableUntil?: string | null;
+        };
+        AvailabilityResponseDto: {
+            /** @enum {string} */
+            status: "AVAILABLE" | "BUSY" | "UNAVAILABLE";
+            /** Format: date-time */
+            availableFrom?: string | null;
+            /** Format: date-time */
+            availableUntil?: string | null;
+        };
+        CreateProposalDto: {
+            /** @example Je peux intervenir dans les 30 minutes. */
+            message: string;
+        };
+        ProposalResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            professionalProfileId: string;
+            message: string;
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "REJECTED";
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProposalPageDto: {
+            data: components["schemas"]["ProposalResponseDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        MissionResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            proposalId?: string | null;
+            /** Format: uuid */
+            clientId: string;
+            /** Format: uuid */
+            professionalProfileId: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "CODE_VERIFIED" | "PENDING_QUOTE" | "WORK_AUTHORIZED" | "COMPLETED" | "CLOSED" | "CANCELLED";
+            /** Format: uuid */
+            previousProfessionalId?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        MissionPageDto: {
+            data: components["schemas"]["MissionResponseDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        ArrivalCodeResponseDto: {
+            /** Format: uuid */
+            missionId: string;
+            /**
+             * @description Code visible uniquement par le professionnel
+             * @example 123456
+             */
+            code: string;
+            /** @example 600 */
+            expiresInSeconds: number;
+        };
+        VerifyArrivalCodeDto: {
+            /** @example 123456 */
+            code: string;
+        };
+        ReassignMissionDto: {
+            /** Format: uuid */
+            professionalProfileId: string;
+            /** @example Indisponibilité du professionnel initial. */
+            reason: string;
+        };
+        ConversationResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            missionId: string;
+            /** Format: date-time */
+            lastMessageAt: string;
+        };
+        ConversationPageDto: {
+            data: components["schemas"]["ConversationResponseDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        MessageResponseDto: {
+            /** @example 42 */
+            id: string;
+            /** Format: uuid */
+            conversationId: string;
+            /** Format: uuid */
+            senderId: string;
+            body: string;
+            /** Format: date-time */
+            deletedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MessagePageDto: {
+            data: components["schemas"]["MessageResponseDto"][];
+            nextCursor?: string | null;
+        };
+        SendMessageDto: {
+            /** @example Je suis en route. */
+            body: string;
+        };
+        MarkReadDto: {
+            /**
+             * Format: uuid
+             * @description Identifiant numérique du dernier message lu
+             */
+            messageId: string;
+        };
+        QuoteLineDto: {
+            /** @example Pièce de rechange */
+            label: string;
+            /** @example 2 */
+            quantity: number;
+            /** @example 15000 */
+            unitPriceCents: number;
+        };
+        CreateQuoteDto: {
+            lines: components["schemas"]["QuoteLineDto"][];
+            /** Format: date-time */
+            validUntil: string;
+            notes?: string;
+        };
+        QuoteLineResponseDto: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            quantity: number;
+            unitPriceCents: number;
+            sortOrder: number;
+        };
+        QuoteResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            missionId: string;
+            version: number;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "SUPERSEDED";
+            /** Format: date-time */
+            validUntil: string;
+            totalCents: number;
+            /** @example XOF */
+            currency: string;
+            notes?: string | null;
+            lines: components["schemas"]["QuoteLineResponseDto"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        QuotePageDto: {
+            data: components["schemas"]["QuoteResponseDto"][];
+            /** @example null */
+            nextCursor?: string | null;
+        };
+        MissionStatusUpdateDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "ACCEPTED" | "CODE_VERIFIED" | "PENDING_QUOTE" | "WORK_AUTHORIZED" | "COMPLETED" | "CLOSED" | "CANCELLED";
+        };
+        AuthorizeEmergencyDto: {
+            /** @example Panne critique, accord verbal du client. */
+            reason: string;
+        };
+        CreateMissionEventDto: {
+            /**
+             * @example DEPARTED
+             * @enum {string}
+             */
+            type: "DEPARTED" | "ARRIVED";
+        };
+        MissionEventResponseDto: {
+            /** @example 12 */
+            id: string;
+            type: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CreateMissionPositionDto: {
+            /**
+             * @description Latitude brute, arrondie côté serveur
+             * @example 14.7167
+             */
+            lat: number;
+            /**
+             * @description Longitude brute, arrondie côté serveur
+             * @example -17.4677
+             */
+            lng: number;
+            /** @example 25 */
+            accuracyMeters?: number;
+        };
+        PositionAckDto: {
+            /** @example true */
+            stored: boolean;
+            /**
+             * @description Nombre de décimales conservées
+             * @example 3
+             */
+            precisionDigits: number;
+        };
+        ChecklistItemDto: {
+            /** @example Consignation électrique */
+            label: string;
+            critical: boolean;
+            passed: boolean;
+        };
+        CreateServiceReportDto: {
+            /** @example Remplacement du disjoncteur et test de mise sous tension. */
+            summary: string;
+            checklist: components["schemas"]["ChecklistItemDto"][];
+        };
+        ServiceReportResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            missionId: string;
+            summary: string;
+            checklist: components["schemas"]["ChecklistItemDto"][];
+            /** Format: date-time */
+            createdAt: string;
         };
     };
     responses: never;
@@ -1798,10 +2704,8 @@ export interface operations {
     AuthController_requestOtp: {
         parameters: {
             query?: never;
-            header: {
-                "user-agent": string;
-                "x-client-platform": string;
-                "X-Client-Platform"?: string;
+            header?: {
+                "x-client-platform"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1881,12 +2785,9 @@ export interface operations {
     AuthController_verifyOtp: {
         parameters: {
             query?: never;
-            header: {
-                "user-agent": string;
-                "x-client-platform": string;
-                "x-device-id": string;
-                "X-Device-Id"?: string;
-                "X-Client-Platform"?: string;
+            header?: {
+                "x-client-platform"?: string;
+                "x-device-id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -1966,13 +2867,10 @@ export interface operations {
     AuthController_refresh: {
         parameters: {
             query?: never;
-            header: {
-                "user-agent": string;
-                "x-client-platform": string;
-                "x-device-id": string;
-                "x-csrf-token": string;
-                "X-CSRF-Token"?: string;
-                "X-Client-Platform"?: string;
+            header?: {
+                "x-client-platform"?: string;
+                "x-device-id"?: string;
+                "x-csrf-token"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2125,12 +3023,9 @@ export interface operations {
     AdminController_login: {
         parameters: {
             query?: never;
-            header: {
-                "user-agent": string;
-                "x-client-platform": string;
-                "x-device-id": string;
-                "X-Device-Id"?: string;
-                "X-Client-Platform"?: string;
+            header?: {
+                "x-client-platform"?: string;
+                "x-device-id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2146,7 +3041,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminSessionResponseDto"];
+                    "application/json": components["schemas"]["AdminMfaChallengeResponseDto"] | components["schemas"]["AdminSessionResponseDto"];
                 };
             };
             400: {
@@ -2210,12 +3105,9 @@ export interface operations {
     AdminController_verifyTotp: {
         parameters: {
             query?: never;
-            header: {
-                "user-agent": string;
-                "x-client-platform": string;
-                "x-device-id": string;
-                "X-Device-Id"?: string;
-                "X-Client-Platform"?: string;
+            header?: {
+                "x-client-platform"?: string;
+                "x-device-id"?: string;
             };
             path?: never;
             cookie?: never;
@@ -2531,6 +3423,163 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateAdminInvitationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedAdminInvitationResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminEvaluationsController_listEvaluators: {
+        parameters: {
+            query?: {
+                search?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluatorPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminController_createEvaluator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEvaluatorDto"];
             };
         };
         responses: {
@@ -4621,6 +5670,81 @@ export interface operations {
             };
         };
     };
+    DevicesController_listActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceResponseDto"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     DevicesController_register: {
         parameters: {
             query?: never;
@@ -4794,6 +5918,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NotificationsController_markReadAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationResponseDto"];
                 };
             };
             400: {
@@ -5095,7 +6296,6 @@ export interface operations {
             query?: never;
             header: {
                 "idempotency-key": string;
-                "Idempotency-Key": string;
             };
             path: {
                 id: string;
@@ -5266,14 +6466,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        documentId?: string;
-                        viewUrl?: string;
-                        /** @example GET */
-                        method?: string;
-                        /** @example 300 */
-                        expiresInSeconds?: number;
-                    };
+                    "application/json": components["schemas"]["DocumentViewUrlResponseDto"];
                 };
             };
             400: {
@@ -5565,6 +6758,83 @@ export interface operations {
             };
         };
     };
+    AdminEvaluationGridsController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationGridResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminEvaluationGridsController_update: {
         parameters: {
             query?: never;
@@ -5667,84 +6937,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvaluationGridResponseDto"];
-                };
-            };
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    AdminEvaluationsController_listEvaluators: {
-        parameters: {
-            query?: {
-                search?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvaluatorPageDto"];
                 };
             };
             400: {
@@ -6200,6 +7392,87 @@ export interface operations {
             };
         };
     };
+    EvaluatorEvaluationsController_patchResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveEvaluationResultsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluationResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     EvaluatorEvaluationsController_saveResults: {
         parameters: {
             query?: never;
@@ -6373,6 +7646,2667 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CertificationResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProCertificationController_getAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificationResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ServiceRequestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRequestResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ServiceRequestsController_listMine: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque de la page suivante */
+                cursor?: string;
+                /** @description Taille de page (défaut 20, maximum 50) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRequestPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ServiceRequestsController_getById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRequestResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ServiceRequestsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceRequestResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_search: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                /** @description Rayon en kilomètres */
+                radiusKm: number;
+                specialtyCode?: "BUILDING_REPAIR" | "INDUSTRIAL" | "SOLAR_PV" | "GENERATORS" | "PANELS_THREE_PHASE";
+                availableOnly?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfessionalSearchResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_listFavorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoritePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_getPublicProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfessionalProfileDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_addFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoriteResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_removeFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Favori supprimé. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ProfessionalDirectoryController_updateAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAvailabilityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_listProposals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_createProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProposalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_acceptProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_listMissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_getMission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_generateArrivalCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArrivalCodeResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_verifyArrivalCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyArrivalCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MissionsController_reassign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReassignMissionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConversationsController_listConversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConversationsController_listMessages: {
+        parameters: {
+            query: {
+                after: string;
+                limit: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConversationsController_sendMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConversationsController_markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ConversationsController_deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_listQuotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotePageDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_createQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_acceptQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionStatusUpdateDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_rejectQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionStatusUpdateDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_authorizeEmergency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizeEmergencyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionStatusUpdateDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_createEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMissionEventDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionEventResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_createPosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMissionPositionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionAckDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_getReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceReportResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_createReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateServiceReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceReportResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClosureController_closeMission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissionStatusUpdateDto"];
                 };
             };
             400: {

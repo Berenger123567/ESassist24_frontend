@@ -115,8 +115,11 @@ textarea {
   height: 36px;
   flex: none;
   border-radius: var(--radius-sm);
-  background: var(--primary-500);
-  color: var(--ink-900);
+}
+
+.brand__hours {
+  color: var(--accent-ink);
+  letter-spacing: 0.02em;
 }
 
 .brand__name {
@@ -462,7 +465,7 @@ textarea {
 .btn--primary {
   background: var(--primary-500);
   border-color: var(--primary-500);
-  color: var(--ink-900);
+  color: #ffffff;
 }
 
 .btn--primary:hover {
@@ -484,14 +487,14 @@ textarea {
 }
 
 .btn--gold {
-  background: var(--primary-500);
-  border-color: var(--primary-500);
-  color: var(--ink-900);
+  background: var(--accent-500);
+  border-color: var(--accent-500);
+  color: #1c2722;
 }
 
 .btn--gold:hover {
-  background: var(--primary-600);
-  border-color: var(--primary-600);
+  background: var(--accent-600);
+  border-color: var(--accent-600);
 }
 
 .btn--quiet,
@@ -522,6 +525,10 @@ textarea {
   cursor: not-allowed;
   opacity: 0.5;
   transform: none;
+}
+
+.btn--block {
+  width: 100%;
 }
 
 /* ---------- Panneaux ---------- */

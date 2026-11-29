@@ -50,7 +50,7 @@ function isErrorBody(value: unknown): value is { error: ApiErrorPayload } {
 
 const platformMiddleware: Middleware = {
   onRequest({ request }) {
-    request.headers.set('X-Client-Platform', 'admin')
+    request.headers.set('X-Client-Platform', 'web')
     const token = getAccessToken()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)
     request.headers.set('X-Device-Id', getDeviceId())

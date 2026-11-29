@@ -1,0 +1,1113 @@
+/* ==========================================================================
+   ÉLECTRO ASSIST 24H — Landing page (Mission.txt)
+   Design system propre à la landing : Roboto, palette bleu nuit / jaune.
+   Isolé dans landing.css pour ne pas polluer le design system existant.
+   ========================================================================== */
+
+/* ---------- Tokens landing ---------- */
+
+.landing {
+  --ld-primary-dark:  #06245C;
+  --ld-primary-blue:  #0645BF;
+  --ld-light-blue:    #2478D9;
+  --ld-accent-yellow: #F5C62D;
+  --ld-accent-orange: #F28C18;
+  --ld-white:         #FFFFFF;
+  --ld-bg:            #EDF4FC;
+  --ld-cream:         #FFF5E5;
+  --ld-text-dark:     #101F39;
+  --ld-shadow-blue:   rgba(6, 36, 92, 0.12);
+
+  --ld-radius-sm: 10px;
+  --ld-radius-md: 16px;
+  --ld-radius-lg: 24px;
+  --ld-radius-xl: 32px;
+  --ld-radius-pill: 999px;
+
+  --ld-container: 1200px;
+  --ld-nav-height: 72px;
+
+  font-family: 'Roboto', system-ui, sans-serif;
+  background: var(--ld-bg);
+  color: var(--ld-text-dark);
+  min-height: 100vh;
+  padding: 20px 16px 32px;
+}
+
+/* Conteneur principal : fond blanc, coins arrondis, ombre légère */
+.ld-wrapper {
+  width: 100%;
+  max-width: var(--ld-container);
+  margin-inline: auto;
+  background: var(--ld-white);
+  border-radius: var(--ld-radius-xl);
+  box-shadow: 0 8px 48px var(--ld-shadow-blue);
+  overflow: hidden;
+}
+
+.ld-container {
+  width: 100%;
+  max-width: var(--ld-container);
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+/* ==========================================================================
+   Navbar
+   ========================================================================== */
+
+.ld-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ld-white);
+  border-bottom: 1px solid rgba(6, 36, 92, 0.08);
+}
+
+.ld-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: var(--ld-nav-height);
+}
+
+/* Logo */
+.ld-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex: none;
+}
+
+.ld-logo__mark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ld-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ld-logo__name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ld-primary-dark);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.ld-logo__sub {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ld-light-blue);
+}
+
+/* Nav liens */
+.ld-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ld-nav__link {
+  padding: 8px 16px;
+  border-radius: var(--ld-radius-pill);
+  color: var(--ld-text-dark);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+
+.ld-nav__link:hover {
+  background: var(--ld-bg);
+  color: var(--ld-primary-blue);
+}
+
+.ld-nav__link--active {
+  color: var(--ld-primary-blue);
+  font-weight: 600;
+}
+
+/* Bouton connexion */
+.ld-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 24px;
+  background: var(--ld-primary-dark);
+  color: var(--ld-white);
+  border: none;
+  border-radius: var(--ld-radius-pill);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+  white-space: nowrap;
+  flex: none;
+}
+
+.ld-nav__cta:hover {
+  background: var(--ld-primary-blue);
+}
+
+.ld-nav__cta:active {
+  transform: scale(0.97);
+}
+
+/* Menu burger mobile */
+.ld-nav__burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(6, 36, 92, 0.15);
+  border-radius: var(--ld-radius-sm);
+  background: transparent;
+  color: var(--ld-primary-dark);
+  cursor: pointer;
+}
+
+.ld-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ld-mobile-menu {
+  border-top: 1px solid rgba(6, 36, 92, 0.08);
+  background: var(--ld-white);
+  padding-block: 12px 20px;
+}
+
+.ld-mobile-menu__nav {
+  display: grid;
+  gap: 6px;
+}
+
+.ld-mobile-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: var(--ld-radius-sm);
+  color: var(--ld-text-dark);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ld-mobile-menu__link--active,
+.ld-mobile-menu__link:hover {
+  background: var(--ld-bg);
+  color: var(--ld-primary-blue);
+}
+
+.ld-mobile-menu__cta {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Hero Section
+   ========================================================================== */
+
+.ld-hero {
+  position: relative;
+  background: var(--ld-primary-dark);
+  overflow: hidden;
+  border-radius: 0 0 var(--ld-radius-lg) var(--ld-radius-lg);
+  min-height: 520px;
+}
+
+/* Formes bleues incurvées décoratives */
+.ld-hero__shape1 {
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: rgba(36, 120, 217, 0.18);
+  pointer-events: none;
+}
+
+.ld-hero__shape2 {
+  position: absolute;
+  bottom: -80px;
+  right: 160px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(6, 69, 191, 0.14);
+  pointer-events: none;
+}
+
+.ld-hero__shape3 {
+  position: absolute;
+  top: 40%;
+  left: -60px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(36, 120, 217, 0.1);
+  pointer-events: none;
+}
+
+/* Grille hero : fusion continue sans séparation en deux colonnes */
+.ld-hero__inner {
+  position: relative;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+}
+
+/* Colonne texte */
+.ld-hero__copy {
+  position: relative;
+  max-width: 560px;
+  padding: 56px 32px 200px 40px;
+  z-index: 4;
+}
+
+.ld-hero__title {
+  font-size: clamp(2.4rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.ld-hero__title--white {
+  color: var(--ld-white);
+  display: block;
+}
+
+.ld-hero__title--yellow {
+  color: var(--ld-accent-yellow);
+  display: block;
+}
+
+.ld-hero__desc {
+  margin-top: 20px;
+  max-width: 42ch;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+/* Photo électricien : occupe ~64% de la largeur à droite */
+.ld-hero__photo-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.ld-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Dégradé de fusion photo → fond bleu nuit */
+.ld-hero__photo-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--ld-primary-dark) 0%,
+    rgba(6, 36, 92, 0.6) 25%,
+    rgba(6, 36, 92, 0.1) 55%,
+    transparent 100%
+  );
+  z-index: 2;
+}
+
+/* Dégradé bas */
+.ld-hero__bottom-gradient {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 180px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(6, 36, 92, 0.6) 60%,
+    var(--ld-primary-dark) 100%
+  );
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Placeholder photo si indisponible */
+.ld-hero__photo-placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #0a2d6e 0%, #1a4fa8 50%, #2478d9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-hero__photo-placeholder svg {
+  opacity: 0.15;
+  width: 180px;
+  height: 180px;
+}
+
+/* ==========================================================================
+   Barre de recherche (CitySearchBar)
+   ========================================================================== */
+
+.ld-search-wrap {
+  position: absolute;
+  bottom: 76px;
+  left: 40px;
+  right: 0;
+  z-index: 10;
+  width: 72%;
+  max-width: 820px;
+}
+
+.ld-search {
+  display: flex;
+  align-items: center;
+  background: var(--ld-white);
+  border: 1.5px solid rgba(36, 120, 217, 0.3);
+  border-radius: var(--ld-radius-pill);
+  box-shadow: 0 4px 20px var(--ld-shadow-blue);
+  overflow: hidden;
+  padding: 6px 6px 6px 20px;
+  gap: 12px;
+}
+
+.ld-search__icon {
+  flex: none;
+  color: var(--ld-primary-dark);
+  display: flex;
+  align-items: center;
+}
+
+.ld-search__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ld-text-dark);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  outline: none;
+  padding: 10px 0;
+}
+
+.ld-search__input::placeholder {
+  color: rgba(16, 31, 57, 0.45);
+}
+
+.ld-search__btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 28px;
+  background: var(--ld-primary-blue);
+  color: var(--ld-white);
+  border: none;
+  border-radius: var(--ld-radius-pill);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+  white-space: nowrap;
+}
+
+.ld-search__btn:hover {
+  background: var(--ld-primary-dark);
+}
+
+/* ==========================================================================
+   TrustFeatures — 4 cartes chevauchant le bas du Hero
+   ========================================================================== */
+
+.ld-trust {
+  position: relative;
+  z-index: 10;
+  margin-top: -48px;
+  padding-bottom: 48px;
+}
+
+.ld-trust__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ld-trust-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  padding: 24px 16px;
+  background: rgba(237, 244, 252, 0.95);
+  border: 1px solid rgba(36, 120, 217, 0.15);
+  border-radius: var(--ld-radius-md);
+  box-shadow: 0 4px 20px var(--ld-shadow-blue);
+  text-align: center;
+  backdrop-filter: blur(4px);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.ld-trust-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px var(--ld-shadow-blue);
+}
+
+.ld-trust-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ld-white);
+  box-shadow: 0 2px 8px var(--ld-shadow-blue);
+}
+
+.ld-trust-card__label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   ServicesSection — 3 cartes
+   ========================================================================== */
+
+.ld-services {
+  padding-block: 56px 64px;
+}
+
+.ld-services__head {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.ld-services__title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--ld-primary-dark);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.ld-services__sub {
+  margin-top: 10px;
+  color: var(--ld-light-blue);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.ld-services__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Carte générique */
+.ld-service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 24px;
+  border: 2px solid var(--ld-white);
+  border-radius: var(--ld-radius-lg);
+  box-shadow: 0 6px 28px var(--ld-shadow-blue);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.ld-service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px var(--ld-shadow-blue);
+}
+
+/* Carte Électriciens — fond bleu royal */
+.ld-service-card--electricians {
+  background: linear-gradient(135deg, var(--ld-primary-blue) 0%, var(--ld-light-blue) 100%);
+}
+
+/* Carte Articles électriques — fond crème */
+.ld-service-card--products {
+  background: var(--ld-cream);
+}
+
+/* Carte Livraison — fond bleu clair */
+.ld-service-card--delivery {
+  background: rgba(36, 120, 217, 0.08);
+}
+
+.ld-service-card__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ld-service-card--electricians .ld-service-card__icon-wrap {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ld-service-card--products .ld-service-card__icon-wrap {
+  background: rgba(242, 140, 24, 0.12);
+}
+
+.ld-service-card--delivery .ld-service-card__icon-wrap {
+  background: rgba(36, 120, 217, 0.15);
+}
+
+.ld-service-card__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.ld-service-card--electricians .ld-service-card__title {
+  color: var(--ld-white);
+}
+
+.ld-service-card--products .ld-service-card__title,
+.ld-service-card--delivery .ld-service-card__title {
+  color: var(--ld-primary-dark);
+}
+
+.ld-service-card__desc {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.ld-service-card--electricians .ld-service-card__desc {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ld-service-card--products .ld-service-card__desc,
+.ld-service-card--delivery .ld-service-card__desc {
+  color: rgba(16, 31, 57, 0.7);
+}
+
+/* ==========================================================================
+   BottomWave
+   ========================================================================== */
+
+.ld-wave {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  margin-top: -2px;
+  background: var(--ld-bg);
+}
+
+.ld-wave svg {
+  display: block;
+  width: 100%;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .ld-nav__links,
+  .ld-nav__actions > .ld-nav__cta {
+    display: none;
+  }
+
+  .ld-nav__burger {
+    display: inline-flex;
+  }
+
+  .ld-trust__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .landing {
+    padding: 0;
+  }
+
+  .ld-wrapper {
+    border-radius: 0;
+  }
+
+  .ld-container {
+    padding-inline: 16px;
+  }
+
+  .ld-hero__inner {
+    min-height: 480px;
+  }
+
+  .ld-hero__copy {
+    padding: 44px 16px 220px;
+    z-index: 4;
+    position: relative;
+  }
+
+  .ld-hero__photo-wrap {
+    width: 100%;
+    z-index: 1;
+  }
+
+  .ld-hero__photo {
+    object-position: 70% top;
+  }
+
+  .ld-hero__photo-gradient {
+    background: linear-gradient(
+      to right,
+      var(--ld-primary-dark) 0%,
+      rgba(6, 36, 92, 0.75) 50%,
+      rgba(6, 36, 92, 0.3) 100%
+    );
+  }
+
+  .ld-hero__title {
+    font-size: clamp(2rem, 7vw, 2.8rem);
+  }
+
+  .ld-search-wrap {
+    width: calc(100% - 32px);
+    left: 16px;
+    bottom: 68px;
+  }
+
+  .ld-services__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .ld-trust__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ld-trust-card {
+    padding: 18px 12px;
+  }
+
+  .ld-search {
+    padding: 4px 4px 4px 14px;
+    gap: 8px;
+  }
+
+  .ld-search__btn {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 0.875rem;
+  }
+}
+
+/* ==========================================================================
+   Section « Comment ça marche »
+   ========================================================================== */
+
+.ld-how {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: var(--ld-bg);
+}
+
+.ld-how__inner {
+  width: 100%;
+  max-width: var(--ld-container);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+.ld-how__head {
+  text-align: center;
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+
+.ld-how__kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--ld-primary-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ld-how__head h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ld-how__lead {
+  margin-top: 12px;
+  color: rgba(16, 31, 57, 0.68);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 52ch;
+  margin-inline: auto;
+}
+
+.ld-how__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+  counter-reset: step;
+}
+
+.ld-how__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 20px 24px;
+  background: var(--ld-white);
+  border-radius: var(--ld-radius-md);
+  border: 1px solid rgba(6, 69, 191, 0.12);
+  box-shadow: 0 2px 12px rgba(6, 36, 92, 0.06);
+}
+
+.ld-how__step-num {
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ld-primary-dark);
+  color: var(--ld-white);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ld-how__step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--ld-radius-sm);
+  background: var(--ld-bg);
+  color: var(--ld-primary-blue);
+  margin-bottom: 16px;
+  margin-top: 4px;
+}
+
+.ld-how__step h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.ld-how__step p {
+  font-size: 0.85rem;
+  color: rgba(16, 31, 57, 0.68);
+  line-height: 1.65;
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .ld-how__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ld-how__steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Section « Profils »
+   ========================================================================== */
+
+.ld-profiles {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: var(--ld-white);
+}
+
+.ld-profiles__inner {
+  width: 100%;
+  max-width: var(--ld-container);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+.ld-profiles__head {
+  text-align: center;
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.ld-profiles__kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--ld-primary-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ld-profiles__head h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ld-profiles__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.ld-profile-card {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 32px;
+  border-radius: var(--ld-radius-lg);
+  border: 1px solid rgba(6, 69, 191, 0.12);
+  background: var(--ld-bg);
+  box-shadow: 0 4px 24px rgba(6, 36, 92, 0.06);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ld-profile-card:hover {
+  box-shadow: 0 8px 36px rgba(6, 36, 92, 0.12);
+  transform: translateY(-3px);
+}
+
+.ld-profile-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--ld-radius-md);
+  margin-bottom: 20px;
+}
+
+.ld-profile-card__role {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.ld-profile-card h3 {
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.ld-profile-card p {
+  flex: 1;
+  font-size: 0.95rem;
+  color: rgba(16, 31, 57, 0.72);
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
+.ld-profile-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 10px 20px;
+  border-radius: var(--ld-radius-pill);
+  background: var(--ld-primary-dark);
+  color: var(--ld-white);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.ld-profile-card__cta:hover {
+  background: var(--ld-primary-blue);
+}
+
+@media (max-width: 768px) {
+  .ld-profiles__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-profile-card {
+    padding: 28px 24px;
+  }
+}
+
+/* ==========================================================================
+   Section « FAQ »
+   ========================================================================== */
+
+.ld-faq {
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: var(--ld-bg);
+}
+
+.ld-faq__inner {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+.ld-faq__head {
+  text-align: center;
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.ld-faq__kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--ld-primary-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ld-faq__head h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ld-faq__lead {
+  margin-top: 12px;
+  color: rgba(16, 31, 57, 0.68);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.ld-faq__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ld-faq__item {
+  background: var(--ld-white);
+  border: 1px solid rgba(6, 69, 191, 0.12);
+  border-radius: var(--ld-radius-sm);
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ld-faq__item[open] {
+  border-color: rgba(6, 69, 191, 0.3);
+  box-shadow: 0 2px 16px rgba(6, 36, 92, 0.08);
+}
+
+.ld-faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 16px 20px;
+  color: var(--ld-primary-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.ld-faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.ld-faq__question:hover {
+  color: var(--ld-primary-blue);
+}
+
+.ld-faq__chevron {
+  flex: none;
+  color: rgba(16, 31, 57, 0.4);
+  transition: transform 0.2s ease;
+}
+
+.ld-faq__item[open] .ld-faq__chevron {
+  transform: rotate(180deg);
+  color: var(--ld-primary-blue);
+}
+
+.ld-faq__answer {
+  padding: 0 20px 20px;
+  color: rgba(16, 31, 57, 0.72);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 68ch;
+}

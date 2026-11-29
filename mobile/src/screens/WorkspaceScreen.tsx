@@ -21,7 +21,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Espace'>
 
 function formatDate(value: string): string {
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '\u2014'
+  if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(date)
 }
 
@@ -44,7 +44,7 @@ export function WorkspaceScreen({ navigation }: Props) {
       })
       .catch((cause) => {
         if (active) {
-          setError(cause instanceof ApiError ? cause.message : 'Le profil n\u2019a pas pu \u00eatre charg\u00e9.')
+          setError(cause instanceof ApiError ? cause.message : 'Le profil n’a pas pu être chargé.')
         }
       })
       .finally(() => {
@@ -93,8 +93,8 @@ export function WorkspaceScreen({ navigation }: Props) {
           {displayName ? `Bonjour, ${textValue(me?.firstName)}` : 'Espace personnel'}
         </Text>
         <Text style={styles.lead}>
-          Votre session est ouverte. Le jeton d&apos;acc\u00e8s reste en m\u00e9moire et le renouvellement passe
-          par le stockage s\u00e9curis\u00e9 de l&apos;appareil.
+          Votre session est ouverte. Le jeton d&apos;accès reste en mémoire et le renouvellement passe
+          par le stockage sécurisé de l&apos;appareil.
         </Text>
 
         {error ? (
@@ -106,19 +106,19 @@ export function WorkspaceScreen({ navigation }: Props) {
         {loading ? (
           <View style={styles.loadingRow} accessibilityLiveRegion="polite">
             <ActivityIndicator color={colors.primary600} />
-            <Text style={styles.muted}>Chargement du profil\u2026</Text>
+            <Text style={styles.muted}>Chargement du profil…</Text>
           </View>
         ) : me ? (
           <>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Identit\u00e9</Text>
+              <Text style={styles.cardTitle}>Identité</Text>
 
               <View style={styles.row}>
                 <Text style={styles.rowLabel}>Nom</Text>
-                <Text style={styles.rowValue}>{displayName || 'Non renseign\u00e9'}</Text>
+                <Text style={styles.rowValue}>{displayName || 'Non renseigné'}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.rowLabel}>T\u00e9l\u00e9phone</Text>
+                <Text style={styles.rowLabel}>Téléphone</Text>
                 <Text style={styles.rowValue}>{me.phone}</Text>
               </View>
               <View style={styles.row}>
@@ -126,11 +126,11 @@ export function WorkspaceScreen({ navigation }: Props) {
                 <Text style={styles.rowValue}>{me.status}</Text>
               </View>
               <View style={styles.row}>
-                <Text style={styles.rowLabel}>R\u00f4les</Text>
-                <Text style={styles.rowValue}>{me.roles.join(', ') || '\u2014'}</Text>
+                <Text style={styles.rowLabel}>Rôles</Text>
+                <Text style={styles.rowValue}>{me.roles.join(', ') || '—'}</Text>
               </View>
               <View style={[styles.row, styles.rowLast]}>
-                <Text style={styles.rowLabel}>Compte cr\u00e9\u00e9 le</Text>
+                <Text style={styles.rowLabel}>Compte créé le</Text>
                 <Text style={styles.rowValue}>{formatDate(me.createdAt)}</Text>
               </View>
             </View>
@@ -145,33 +145,33 @@ export function WorkspaceScreen({ navigation }: Props) {
                 <>
                   <Text style={styles.zoneName}>{me.zone.name}</Text>
                   <Text style={styles.zoneMeta}>
-                    {me.zone.department} \u00b7 {me.zone.code}
+                    {me.zone.department} · {me.zone.code}
                   </Text>
                 </>
               ) : (
-                <Text style={styles.muted}>Aucune commune n\u2019est encore rattach\u00e9e au profil.</Text>
+                <Text style={styles.muted}>Aucune commune n’est encore rattachée au profil.</Text>
               )}
 
               <Text style={styles.cardFoot}>
-                L\u2019adresse exacte n\u2019est jamais affich\u00e9e ni publi\u00e9e. Seule la zone sert \u00e0 la mise en
+                L’adresse exacte n’est jamais affichée ni publiée. Seule la zone sert à la mise en
                 relation.
               </Text>
             </View>
           </>
         ) : null}
 
-        {/* Dossier professionnel — \u00e9tape 2 */}
+        {/* Dossier professionnel — étape 2 */}
         <View style={styles.nextCard}>
           <Text style={styles.nextTitle}>Dossier professionnel</Text>
           <Text style={styles.muted}>
-            D\u00e9clarez vos sp\u00e9cialit\u00e9s, zones d\u2019intervention et d\u00e9posez vos pi\u00e8ces pour soumettre
+            Déclarez vos spécialités, zones d’intervention et déposez vos pièces pour soumettre
             votre dossier au centre de confiance.
           </Text>
         </View>
 
         <View style={{ marginBottom: spacing.base }}>
           <ActionButton
-            label="Acc\u00e9der au dossier"
+            label="Accéder au dossier"
             tone="secondary"
             onPress={() => navigation.navigate('Dossier')}
             icon={<FileText size={20} color={colors.text} aria-hidden />}
@@ -179,7 +179,7 @@ export function WorkspaceScreen({ navigation }: Props) {
         </View>
 
         <ActionButton
-          label={signingOut ? 'D\u00e9connexion\u2026' : 'Se d\u00e9connecter'}
+          label={signingOut ? 'Déconnexion…' : 'Se déconnecter'}
           tone="secondary"
           onPress={() => void handleSignOut()}
           loading={signingOut}

@@ -7,8 +7,19 @@
  */
 
 import createClient, { type Middleware } from 'openapi-fetch'
+import { Platform } from 'react-native'
 import { getAccessToken, getDeviceId } from '../../features/session/token-store'
 import type { paths } from './schema'
+
+/**
+ * Valeur exigée par le backend pour `X-Client-Platform` : `web`, `android` ou
+ * `ios` (voir `parseClientPlatform`). `mobile` est refusé en 400.
+ */
+export function clientPlatform(): 'web' | 'android' | 'ios' {
+  if (Platform.OS === 'ios') return 'ios'
+  if (Platform.OS === 'android') return 'android'
+  return 'web'
+}
 
 /**
  * Origine de l'API, sans `/api/v1` (les chemins générés contiennent le préfixe).
@@ -50,7 +61,7 @@ function isErrorBody(value: unknown): value is { error: ApiErrorPayload } {
 
 const platformMiddleware: Middleware = {
   async onRequest({ request }) {
-    request.headers.set('X-Client-Platform', 'mobile')
+    request.headers.set('X-Client-Platform', clientPlatform())
     request.headers.set('X-Device-Id', await getDeviceId())
 
     const token = getAccessToken()

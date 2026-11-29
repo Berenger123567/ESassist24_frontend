@@ -1,11 +1,13 @@
-import { ArrowRight, MapPin, UserRound } from 'lucide-react'
+import { AlertCircle, ArrowRight, LocateFixed, MapPin, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { Spinner } from '../components/Spinner'
 import { useSession } from '../features/session/session-context'
 import { listZones, updateProfile } from '../features/session/session-api'
 import type { Zone } from '../features/session/session-api'
+import { nearestCommune } from '../data/communes-benin'
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
@@ -25,6 +27,12 @@ export function ProfileSetupPage() {
   const [selectedZone, setSelectedZone] = useState<Zone | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameErrors, setNameErrors] = useState<{ firstName?: string; lastName?: string }>({})
+  const [locating, setLocating] = useState(false)
+  const [geoFeedback, setGeoFeedback] = useState<{
+    tone: 'info' | 'error'
+    text: string
+  } | null>(null)
 
   useEffect(() => {
     let active = true
@@ -52,6 +60,79 @@ export function ProfileSetupPage() {
     if (!selectedZone || zones.some((zone) => zone.id === selectedZone.id)) return zones
     return [selectedZone, ...zones]
   }, [selectedZone, zones])
+
+  function locateResidence() {
+    setGeoFeedback(null)
+
+    if (!('geolocation' in navigator)) {
+      setGeoFeedback({
+        tone: 'error',
+        text: 'Votre navigateur ne prend pas en charge la géolocalisation. Choisissez votre commune dans la liste.',
+      })
+      return
+    }
+
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const nearest = nearestCommune({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        })
+
+        listZones('')
+          .then((allZones) => {
+            const zone = nearest
+              ? allZones.find((item) => item.code === nearest.code)
+              : undefined
+
+            if (!nearest || !zone) {
+              setGeoFeedback({
+                tone: 'error',
+                text: 'Les communes n’ont pas pu être chargées. Choisissez votre commune dans la liste.',
+              })
+              return
+            }
+
+            if (nearest.distanceKm > 100) {
+              setGeoFeedback({
+                tone: 'error',
+                text: `Votre position semble hors du Bénin (commune la plus proche à ${Math.round(nearest.distanceKm)} km). Choisissez votre commune manuellement.`,
+              })
+              return
+            }
+
+            setSelectedZone(zone)
+            setZoneId(zone.id)
+            setZoneQuery('')
+            setGeoFeedback({
+              tone: 'info',
+              text: `${zone.name} présélectionnée d’après votre position (environ ${Math.round(nearest.distanceKm)} km). Vérifiez ou corrigez si besoin.`,
+            })
+          })
+          .catch(() => {
+            setGeoFeedback({
+              tone: 'error',
+              text: 'Impossible de charger les communes. Choisissez-la dans la liste.',
+            })
+          })
+          .finally(() => setLocating(false))
+      },
+      (cause) => {
+        setLocating(false)
+        setGeoFeedback({
+          tone: 'error',
+          text:
+            cause.code === cause.PERMISSION_DENIED
+              ? 'Autorisation refusée. Vous pouvez choisir votre commune dans la liste.'
+              : cause.code === cause.TIMEOUT
+                ? 'La localisation a expiré. Réessayez ou choisissez votre commune dans la liste.'
+                : 'Position indisponible. Choisissez votre commune dans la liste.',
+        })
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    )
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -117,9 +198,25 @@ export function ProfileSetupPage() {
                 type="text"
                 autoComplete="given-name"
                 value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
+                onChange={(event) => {
+                  setFirstName(event.target.value)
+                  setNameErrors((current) => ({ ...current, firstName: undefined }))
+                }}
+                onBlur={() =>
+                  setNameErrors((current) => ({
+                    ...current,
+                    firstName: firstName.trim() ? undefined : 'Le prénom est requis.',
+                  }))
+                }
+                aria-invalid={nameErrors.firstName ? true : undefined}
                 required
               />
+              {nameErrors.firstName ? (
+                <p className="field__error" role="alert">
+                  <AlertCircle size={14} aria-hidden="true" />
+                  {nameErrors.firstName}
+                </p>
+              ) : null}
             </div>
 
             <div className="field">
@@ -130,9 +227,25 @@ export function ProfileSetupPage() {
                 type="text"
                 autoComplete="family-name"
                 value={lastName}
-                onChange={(event) => setLastName(event.target.value)}
+                onChange={(event) => {
+                  setLastName(event.target.value)
+                  setNameErrors((current) => ({ ...current, lastName: undefined }))
+                }}
+                onBlur={() =>
+                  setNameErrors((current) => ({
+                    ...current,
+                    lastName: lastName.trim() ? undefined : 'Le nom est requis.',
+                  }))
+                }
+                aria-invalid={nameErrors.lastName ? true : undefined}
                 required
               />
+              {nameErrors.lastName ? (
+                <p className="field__error" role="alert">
+                  <AlertCircle size={14} aria-hidden="true" />
+                  {nameErrors.lastName}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -148,7 +261,7 @@ export function ProfileSetupPage() {
               aria-describedby="zone-help"
             />
             <p className="field__hint" id="zone-help">
-              La recherche interroge le référentiel des zones du serveur.
+              Les 77 communes du Bénin sont disponibles. La recherche filtre cette liste.
             </p>
           </div>
 
@@ -162,6 +275,7 @@ export function ProfileSetupPage() {
                 const next = options.find((zone) => zone.id === event.target.value) ?? null
                 setSelectedZone(next)
                 setZoneId(event.target.value)
+                setGeoFeedback(null)
               }}
               required
             >
@@ -179,11 +293,40 @@ export function ProfileSetupPage() {
                 Aucune commune ne correspond. Modifiez la recherche ou vérifiez le serveur.
               </p>
             ) : null}
+
+            <div className="zone-tools">
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={locateResidence}
+                disabled={locating}
+                aria-describedby="geo-help"
+              >
+                <LocateFixed size={17} aria-hidden="true" />
+                {locating ? 'Localisation…' : 'Utiliser ma position'}
+              </button>
+              <p className="field__hint" id="geo-help">
+                Le navigateur vous demandera l’autorisation. Votre position sert uniquement à
+                présélectionner la commune : elle n’est ni envoyée ni enregistrée.
+              </p>
+              {geoFeedback ? (
+                <p
+                  className={
+                    geoFeedback.tone === 'error'
+                      ? 'field__hint field__hint--error'
+                      : 'field__hint'
+                  }
+                  role={geoFeedback.tone === 'error' ? 'alert' : 'status'}
+                >
+                  {geoFeedback.text}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="auth-actions">
             <button className="btn btn--primary" type="submit" disabled={pending}>
-              <UserRound size={17} aria-hidden="true" />
+              {pending ? <Spinner /> : <UserRound size={17} aria-hidden="true" />}
               {pending ? 'Enregistrement…' : 'Ouvrir mon espace'}
               {!pending ? <ArrowRight size={16} aria-hidden="true" /> : null}
             </button>

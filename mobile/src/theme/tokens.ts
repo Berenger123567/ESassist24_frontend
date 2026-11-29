@@ -1,9 +1,9 @@
 /**
  * Design tokens — ÉLECTRO ASSIST 24H (mobile)
  *
- * Source de vérité : Document 2 « Normes et standards » §3 (19 novembre 2026).
- * Thème ambre électrique sur encre, Inter uniquement, grille d'espacement 4,
- * mode clair et mode sombre. Mêmes valeurs sémantiques que le web.
+ * Palette unifiée (Mission.txt) :
+ * Bleu nuit #06245C, bleu royal #0645BF, bleu clair #2478D9, jaune or #F5C62D,
+ * fond #EDF4FC, texte #101F39. Mode clair et mode sombre.
  */
 
 export type ThemeMode = 'light' | 'dark'
@@ -45,71 +45,71 @@ export interface ThemeColors {
 }
 
 export const lightColors: ThemeColors = {
-  canvas: '#F1F5F9',
+  canvas: '#EDF4FC',
   surface: '#FFFFFF',
-  surface2: '#F8FAFC',
-  surface3: '#E7EDF5',
-  border: '#CBD5E1',
-  borderStrong: '#64748B',
-  rule: '#CBD5E1',
+  surface2: '#E4EEFA',
+  surface3: '#D4E4F7',
+  border: '#C9DCF2',
+  borderStrong: '#8EB0D9',
+  rule: '#D6E4F5',
 
-  text: '#0F172A',
-  text2: '#334155',
-  text3: '#64748B',
-  textInverse: '#F8FAFC',
+  text: '#101F39',
+  text2: '#3B4F73',
+  text3: '#5C6F91',
+  textInverse: '#F4F8FD',
 
-  primary500: '#FFB300',
-  primary600: '#E69A00',
-  primary100: '#FFF3CD',
-  primaryInk: '#B45309',
+  primary500: '#0645BF',
+  primary600: '#06245C',
+  primary100: '#DCE9FB',
+  primaryInk: '#06245C',
 
-  action: '#2563EB',
-  success: '#15803D',
-  successBg: '#DCFCE7',
-  warning: '#B45309',
-  warningBg: '#FEF3C7',
-  danger: '#DC2626',
-  dangerBg: '#FEE2E2',
-  info: '#0369A1',
-  infoBg: '#E0F2FE',
+  action: '#0645BF',
+  success: '#1E7150',
+  successBg: '#E1F1E9',
+  warning: '#B4690E',
+  warningBg: '#FFF5E5',
+  danger: '#B43C3C',
+  dangerBg: '#FDECEC',
+  info: '#2478D9',
+  infoBg: '#E6F0FC',
 
   white: '#FFFFFF',
-  overlay: 'rgba(15, 23, 42, 0.45)',
-  ink900: '#0F172A',
+  overlay: 'rgba(6, 36, 92, 0.45)',
+  ink900: '#101F39',
 }
 
 export const darkColors: ThemeColors = {
-  canvas: '#0B1220',
-  surface: '#111A2E',
-  surface2: '#1B263B',
-  surface3: '#243049',
-  border: '#2A3650',
-  borderStrong: '#3A4868',
-  rule: '#2A3650',
+  canvas: '#061329',
+  surface: '#0B1D3B',
+  surface2: '#11274D',
+  surface3: '#183363',
+  border: '#214075',
+  borderStrong: '#345896',
+  rule: '#1D3766',
 
-  text: '#F8FAFC',
-  text2: '#94A3B8',
-  text3: '#94A3B8',
-  textInverse: '#0B1220',
+  text: '#F0F5FC',
+  text2: '#B4C7E6',
+  text3: '#8EA6CF',
+  textInverse: '#061329',
 
-  primary500: '#FFB300',
-  primary600: '#FFC233',
-  primary100: '#3A2E0C',
-  primaryInk: '#FBBF24',
+  primary500: '#2478D9',
+  primary600: '#0645BF',
+  primary100: '#102B5C',
+  primaryInk: '#8DBCF5',
 
-  action: '#60A5FA',
-  success: '#4ADE80',
-  successBg: '#0C2A1A',
-  warning: '#FBBF24',
-  warningBg: '#3A2A0C',
-  danger: '#F87171',
-  dangerBg: '#3B1216',
-  info: '#38BDF8',
-  infoBg: '#0B2A3F',
+  action: '#5CA0F0',
+  success: '#6FCE9F',
+  successBg: '#103026',
+  warning: '#F5C62D',
+  warningBg: '#3A2D0C',
+  danger: '#F0A4A4',
+  dangerBg: '#3B1C1C',
+  info: '#60A5FA',
+  infoBg: '#0E284D',
 
   white: '#FFFFFF',
   overlay: 'rgba(0, 0, 0, 0.6)',
-  ink900: '#0F172A',
+  ink900: '#101F39',
 }
 
 /** Grille de base 4 : 4, 8, 12, 16, 24, 32, 48. */
@@ -125,13 +125,13 @@ export const spacing = {
   huge: 48,
 } as const
 
-/** Champs 8, cartes 12, panneaux du bas 16, pastilles 999. */
+/** Champs et boutons 10, cartes 16 (DA §4), panneaux du bas 20, pastilles 999. */
 export const radii = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 12,
-  xl: 16,
+  xs: 6,
+  sm: 10,
+  md: 16,
+  lg: 18,
+  xl: 20,
   pill: 999,
 } as const
 
@@ -193,22 +193,22 @@ export function getShadows(mode: ThemeMode) {
 
   return {
     card: {
-      shadowColor: '#0F172A',
+      shadowColor: '#233238',
       shadowOpacity: 0.06,
       shadowRadius: 3,
       shadowOffset: { width: 0, height: 1 },
       elevation: 2,
     },
     sheet: {
-      shadowColor: '#0F172A',
+      shadowColor: '#233238',
       shadowOpacity: 0.08,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
       elevation: 6,
     },
     modal: {
-      shadowColor: '#0F172A',
-      shadowOpacity: 0.18,
+      shadowColor: '#06245C',
+      shadowOpacity: 0.16,
       shadowRadius: 28,
       shadowOffset: { width: 0, height: 18 },
       elevation: 16,

@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { Spinner } from '../components/Spinner'
 import { useSession } from '../features/session/session-context'
 import { requestOtp, verifyOtp } from '../features/session/session-api'
 import type { OtpChannel } from '../features/session/session-api'
@@ -52,6 +53,7 @@ export function LoginPage() {
   const [channel, setChannel] = useState<OtpChannel>('WHATSAPP')
   const [code, setCode] = useState('')
   const [pending, setPending] = useState(false)
+  const [phoneError, setPhoneError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [resendIn, setResendIn] = useState(0)
@@ -199,11 +201,29 @@ export function LoginPage() {
                 autoComplete="tel"
                 placeholder="+229 01 97 00 00 00"
                 value={phone}
-                onChange={(event) => setPhone(event.target.value)}
+                onChange={(event) => {
+                  setPhone(event.target.value)
+                  setPhoneError(null)
+                }}
+                onBlur={() => {
+                  if (!phone.trim()) return
+                  setPhoneError(
+                    isBeninPhone(normalizePhone(phone))
+                      ? null
+                      : 'Numéro béninois attendu : 10 chiffres commençant par 01, précédés de +229.',
+                  )
+                }}
                 aria-describedby="phone-help"
+                aria-invalid={phoneError ? true : undefined}
                 autoFocus
                 required
               />
+              {phoneError ? (
+                <p className="field__error" role="alert">
+                  <AlertCircle size={14} aria-hidden="true" />
+                  {phoneError}
+                </p>
+              ) : null}
               <p className="field__hint" id="phone-help">
                 10 chiffres commençant par 01, indicatif +229 inclus. Le numéro complet
                 n’apparaît jamais dans les journaux.
@@ -240,7 +260,7 @@ export function LoginPage() {
 
             <div className="auth-actions">
               <button className="btn btn--primary" type="submit" disabled={pending}>
-                <Smartphone size={17} aria-hidden="true" />
+                {pending ? <Spinner /> : <Smartphone size={17} aria-hidden="true" />}
                 {pending ? 'Envoi en cours…' : 'Recevoir le code'}
               </button>
             </div>
@@ -277,7 +297,7 @@ export function LoginPage() {
                 type="submit"
                 disabled={pending || expired}
               >
-                <KeyRound size={17} aria-hidden="true" />
+                {pending ? <Spinner /> : <KeyRound size={17} aria-hidden="true" />}
                 {pending ? 'Vérification…' : 'Valider le code'}
               </button>
 
@@ -287,6 +307,7 @@ export function LoginPage() {
                 onClick={handleResend}
                 disabled={pending || resendIn > 0}
               >
+                {pending ? <Spinner /> : null}
                 {resendIn > 0 ? `Renvoyer le code (${resendIn} s)` : 'Renvoyer le code'}
               </button>
             </div>

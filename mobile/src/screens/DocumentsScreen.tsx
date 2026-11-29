@@ -1,7 +1,8 @@
 ﻿import type { NativeStackScreenProps } from '@react-navigation/native-stack'
+import * as DocumentPicker from 'expo-document-picker'
 import { ArrowLeft, CheckCircle2, Clock3, FileText, Upload } from 'lucide-react-native'
 import { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { ActionButton } from '../components/ActionButton'
@@ -12,6 +13,7 @@ import {
   getDocumentUploadUrl,
   listDocuments,
   uploadDocumentBlob,
+  uploadDocumentFile,
 } from '../features/session/session-api'
 import type { DocumentDto, DocumentType, DocumentContentType } from '../features/session/session-api'
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider'
@@ -22,10 +24,10 @@ import type { RootStackParamList } from '../navigation/types'
 type Props = NativeStackScreenProps<RootStackParamList, 'Documents'>
 
 const DOC_TYPES: { value: DocumentType; label: string }[] = [
-  { value: 'ID_CARD', label: 'Carte d\u2019identit\u00e9' },
-  { value: 'DIPLOMA', label: 'Dipl\u00f4me' },
+  { value: 'ID_CARD', label: 'Carte d’identité' },
+  { value: 'DIPLOMA', label: 'Diplôme' },
   { value: 'PROFESSIONAL_CERTIFICATE', label: 'Certificat professionnel' },
-  { value: 'REFERENCE_LETTER', label: 'Lettre de r\u00e9f\u00e9rence' },
+  { value: 'REFERENCE_LETTER', label: 'Lettre de référence' },
   { value: 'WORK_PHOTO', label: 'Photo de chantier' },
 ]
 
@@ -33,9 +35,9 @@ function statusLabel(status: string): string {
   const map: Record<string, string> = {
     PENDING: 'En attente',
     SUBMITTED: 'Soumis',
-    APPROVED: 'Approuv\u00e9',
-    REJECTED: 'Refus\u00e9',
-    EXPIRED: 'Expir\u00e9',
+    APPROVED: 'Approuvé',
+    REJECTED: 'Refusé',
+    EXPIRED: 'Expiré',
   }
   return map[status] ?? status
 }
@@ -48,8 +50,7 @@ async function pickAndUpload(
   docType: DocumentType,
   onProgress: (msg: string) => void,
 ): Promise<{ fileName: string; documentId: string } | null> {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const DocumentPicker = require('expo-document-picker')
+  // Sélecteur système (images et PDF), copié dans le cache pour lecture immédiate.
 
   const result = await DocumentPicker.getDocumentAsync({
     type: ['image/jpeg', 'image/png', 'application/pdf'],
@@ -64,10 +65,10 @@ async function pickAndUpload(
   const sizeBytes = asset.size ?? 0
 
   if (sizeBytes > 5 * 1024 * 1024) {
-    throw new ApiError('Le fichier d\u00e9passe 5\u00a0Mo.', 'FILE_TOO_LARGE', 0)
+    throw new ApiError('Le fichier dépasse 5 Mo.', 'FILE_TOO_LARGE', 0)
   }
 
-  onProgress('Pr\u00e9paration du t\u00e9l\u00e9versement\u2026')
+  onProgress('Préparation du téléversement…')
   const urlResult = await getDocumentUploadUrl({
     type: docType,
     fileName,
@@ -75,10 +76,15 @@ async function pickAndUpload(
     sizeBytes,
   })
 
-  onProgress('T\u00e9l\u00e9versement en cours\u2026')
-  const fileResponse = await fetch(asset.uri)
-  const blob = await fileResponse.blob()
-  await uploadDocumentBlob(urlResult.uploadUrl, blob, mimeType)
+  onProgress('Téléversement en cours…')
+  if (Platform.OS === 'web') {
+    if (!asset.file) {
+      throw new ApiError('Le fichier sélectionné est illisible.', 'FILE_UNAVAILABLE', 0)
+    }
+    await uploadDocumentBlob(urlResult.uploadUrl, asset.file, mimeType)
+  } else {
+    await uploadDocumentFile(urlResult.uploadUrl, asset.uri, mimeType)
+  }
 
   return { fileName, documentId: urlResult.documentId }
 }
@@ -108,7 +114,7 @@ export function DocumentsScreen({ navigation }: Props) {
           setError(
             cause instanceof ApiError
               ? cause.message
-              : 'La liste n\u2019a pas pu \u00eatre charg\u00e9e.',
+              : 'La liste n’a pas pu être chargée.',
           )
       })
       .finally(() => { if (active) setLoading(false) })
@@ -127,14 +133,14 @@ export function DocumentsScreen({ navigation }: Props) {
       const result = await pickAndUpload(uploadType, setUploadProgress)
       if (!result) return
 
-      setUploadSuccess(`${typeLabel(uploadType)} d\u00e9pos\u00e9 avec succ\u00e8s.`)
+      setUploadSuccess(`${typeLabel(uploadType)} déposé avec succès.`)
       const updated = await listDocuments()
       setDocs(updated)
     } catch (cause) {
       setUploadError(
         cause instanceof ApiError
           ? cause.message
-          : 'Le t\u00e9l\u00e9versement a \u00e9chou\u00e9. R\u00e9essayez.',
+          : 'Le téléversement a échoué. Réessayez.',
       )
     } finally {
       setUploading(false)
@@ -155,7 +161,7 @@ export function DocumentsScreen({ navigation }: Props) {
         >
           <ArrowLeft size={22} color={colors.text} aria-hidden />
         </Pressable>
-        <Text style={styles.headerTitle}>Pi\u00e8ces justificatives</Text>
+        <Text style={styles.headerTitle}>Pièces justificatives</Text>
         <ThemeButton />
       </View>
 
@@ -167,8 +173,8 @@ export function DocumentsScreen({ navigation }: Props) {
         {error ? <FormAlert tone="error" message={error} /> : null}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>D\u00e9poser un document</Text>
-          <Text style={styles.hint}>Choisissez le type, puis s\u00e9lectionnez le fichier.</Text>
+          <Text style={styles.sectionTitle}>Déposer un document</Text>
+          <Text style={styles.hint}>Choisissez le type, puis sélectionnez le fichier.</Text>
 
           <ScrollView
             horizontal
@@ -206,7 +212,7 @@ export function DocumentsScreen({ navigation }: Props) {
           ) : null}
 
           <ActionButton
-            label={uploading ? 'T\u00e9l\u00e9versement\u2026' : 'Choisir un fichier'}
+            label={uploading ? 'Téléversement…' : 'Choisir un fichier'}
             onPress={() => void handleUpload()}
             loading={uploading}
             icon={<Upload size={20} color={colors.ink900} aria-hidden />}
@@ -214,15 +220,15 @@ export function DocumentsScreen({ navigation }: Props) {
         </View>
 
         <View style={[styles.section, { marginTop: spacing.base }]}>
-          <Text style={styles.sectionTitle}>Documents d\u00e9pos\u00e9s</Text>
+          <Text style={styles.sectionTitle}>Documents déposés</Text>
 
           {loading ? (
             <View style={styles.loadingRow}>
               <ActivityIndicator color={colors.primary600} />
-              <Text style={styles.hint}>Chargement\u2026</Text>
+              <Text style={styles.hint}>Chargement…</Text>
             </View>
           ) : docs.length === 0 ? (
-            <Text style={styles.empty}>Aucun document d\u00e9pos\u00e9 pour le moment.</Text>
+            <Text style={styles.empty}>Aucun document déposé pour le moment.</Text>
           ) : (
             docs.map((doc) => {
               const docColor =

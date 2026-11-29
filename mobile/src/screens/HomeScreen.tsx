@@ -177,8 +177,8 @@ export function HomeScreen({ navigation }: Props) {
             </View>
 
             <Text style={styles.nextNote}>
-              La prochaine livraison est le dossier professionnel, les zones d’intervention et les
-              documents justificatifs (étape 2).
+              Le dossier professionnel est ouvert depuis votre espace : spécialités, zones
+              d’intervention et pièces justificatives (étape 2).
             </Text>
           </View>
         </View>

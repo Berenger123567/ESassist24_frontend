@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { Spinner } from '../components/Spinner'
 import {
   getProfessionalProfile,
   listSpecialties,
@@ -32,6 +33,7 @@ export function ProfilProPage() {
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [experienceError, setExperienceError] = useState<string | null>(null)
 
   // Chargement initial : spécialités + profil existant
   useEffect(() => {
@@ -67,9 +69,9 @@ export function ProfilProPage() {
   // Recherche de zones avec debounce
   useEffect(() => {
     let active = true
-    setZonesLoading(true)
 
     const timer = window.setTimeout(() => {
+      if (active) setZonesLoading(true)
       listZones(zoneQuery)
         .then((data) => {
           if (active) setZones(data)
@@ -175,9 +177,27 @@ export function ProfilProPage() {
                 max="60"
                 inputMode="numeric"
                 value={experienceYears}
-                onChange={(e) => setExperienceYears(e.target.value)}
+                onChange={(e) => {
+                  setExperienceYears(e.target.value)
+                  setExperienceError(null)
+                }}
+                onBlur={() => {
+                  const years = parseInt(experienceYears, 10)
+                  setExperienceError(
+                    experienceYears && !isNaN(years) && years >= 0 && years <= 60
+                      ? null
+                      : "Indiquez un nombre d'années entre 0 et 60.",
+                  )
+                }}
+                aria-invalid={experienceError ? true : undefined}
                 required
               />
+              {experienceError ? (
+                <p className="field__error" role="alert">
+                  <AlertCircle size={14} aria-hidden="true" />
+                  {experienceError}
+                </p>
+              ) : null}
             </div>
 
             <div className="field">
@@ -289,7 +309,7 @@ export function ProfilProPage() {
             </button>
 
             <button className="btn btn--primary" type="submit" disabled={pending}>
-              <Save size={17} aria-hidden="true" />
+              {pending ? <Spinner /> : <Save size={17} aria-hidden="true" />}
               {pending ? 'Enregistrement…' : 'Enregistrer le profil'}
               {!pending ? <ArrowRight size={16} aria-hidden="true" /> : null}
             </button>

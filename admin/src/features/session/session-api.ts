@@ -9,6 +9,8 @@ import type { components } from '../../lib/api/schema'
 import { getCsrfToken, getDeviceId } from './token-store'
 
 export type AuthTokens = components['schemas']['AdminSessionResponseDto']
+export type AdminMfaChallenge = components['schemas']['AdminMfaChallengeResponseDto']
+export type AdminLoginResult = AuthTokens | AdminMfaChallenge
 export type Me = components['schemas']['MeResponseDto']
 export type AdminInvitation = components['schemas']['AdminInvitationResponseDto']
 export type AcceptedInvitation = components['schemas']['AcceptAdminInvitationResponseDto']
@@ -17,7 +19,7 @@ export type TotpEnrollment = components['schemas']['AdminTotpEnrollResponseDto']
 function baseHeaders(): { 'user-agent': string; 'x-client-platform': string } {
   return {
     'user-agent': typeof navigator === 'undefined' ? 'admin' : navigator.userAgent,
-    'x-client-platform': 'admin',
+    'x-client-platform': 'web',
   }
 }
 
@@ -36,7 +38,7 @@ function emptyResponse(): never {
 export async function adminLogin(input: {
   phone: string
   password: string
-}): Promise<AuthTokens> {
+}): Promise<AdminLoginResult> {
   const { data } = await api.POST('/api/v1/admin/auth/login', {
     params: { header: deviceHeaders() },
     body: {

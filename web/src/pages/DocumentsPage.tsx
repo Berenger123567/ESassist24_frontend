@@ -12,6 +12,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { DataError } from '../components/DataError'
+import { Spinner } from '../components/Spinner'
 import {
   getDocumentUploadUrl,
   listDocuments,
@@ -81,6 +83,7 @@ export function DocumentsPage() {
   const [docs, setDocs] = useState<DocumentDto[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [uploadType, setUploadType] = useState<DocumentType>('ID_CARD')
   const [uploading, setUploading] = useState(false)
@@ -109,7 +112,7 @@ export function DocumentsPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadKey])
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -174,10 +177,15 @@ export function DocumentsPage() {
       </div>
 
       {error ? (
-        <div className="auth-alert auth-alert--error" role="alert">
-          <AlertCircle size={20} aria-hidden="true" />
-          <span>{error}</span>
-        </div>
+        <DataError
+          message={error}
+          onRetry={() => {
+            setLoading(true)
+            setError(null)
+            setReloadKey((key) => key + 1)
+          }}
+          retrying={loading}
+        />
       ) : null}
 
       {/* Zone d'upload */}
@@ -222,7 +230,7 @@ export function DocumentsPage() {
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload size={17} aria-hidden="true" />
+              {uploading ? <Spinner /> : <Upload size={17} aria-hidden="true" />}
               {uploading ? 'Téléversement…' : 'Choisir un fichier'}
             </button>
           </div>

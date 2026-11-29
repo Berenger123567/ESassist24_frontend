@@ -117,6 +117,13 @@
   color: var(--info);
 }
 
+.auth-alert__link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .auth-form {
   display: grid;
   gap: var(--space-5);
@@ -178,6 +185,21 @@
   color: var(--text-3);
   font-size: var(--text-xs);
   line-height: var(--line-caption);
+}
+
+.field__hint--error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.zone-tools {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.zone-tools .btn {
+  justify-self: start;
 }
 
 .field__error {

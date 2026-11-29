@@ -25,7 +25,13 @@
     },
     "plugins": [
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Votre position sert uniquement à présélectionner votre commune de résidence ; elle n'est ni envoyée ni enregistrée."
+        }
+      ]
     ]
   }
 }

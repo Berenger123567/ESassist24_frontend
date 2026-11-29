@@ -1,5 +1,4 @@
 ﻿import {
-  AlertCircle,
   CheckCircle2,
   ChevronRight,
   Clock3,
@@ -10,6 +9,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { DataError } from '../components/DataError'
 import { getProfessionalProfile, listDocuments } from '../features/session/session-api'
 import type { DocumentDto, ProfessionalProfile } from '../features/session/session-api'
 
@@ -50,6 +50,7 @@ export function DossierPage() {
   const [docs, setDocs] = useState<DocumentDto[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -75,7 +76,7 @@ export function DossierPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadKey])
 
   const statusMeta =
     profile ? (STATUS_META[profile.status] ?? STATUS_META['PENDING']) : null
@@ -101,10 +102,15 @@ export function DossierPage() {
       </div>
 
       {error ? (
-        <div className="auth-alert auth-alert--error" role="alert">
-          <AlertCircle size={20} aria-hidden="true" />
-          <span>{error}</span>
-        </div>
+        <DataError
+          message={error}
+          onRetry={() => {
+            setLoading(true)
+            setError(null)
+            setReloadKey((key) => key + 1)
+          }}
+          retrying={loading}
+        />
       ) : null}
 
       {loading ? (

@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { ArrowRight, Check, MapPin, Search, UserRound } from 'lucide-react-native'
+import { ArrowRight, Check, LocateFixed, MapPin, Search, UserRound } from 'lucide-react-native'
 import { useEffect, useMemo, useState } from 'react'
 import {
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
+import * as Location from 'expo-location'
 import { ActionButton } from '../components/ActionButton'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
@@ -22,6 +23,7 @@ import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
 import { listZones, updateProfile } from '../features/session/session-api'
 import type { Zone } from '../features/session/session-api'
+import { nearestCommune } from '../data/communes-benin'
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider'
 import { fonts, fontSize, lineHeight, minTouchTarget, radii, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
@@ -47,6 +49,11 @@ export function ProfileScreen({ navigation }: Props) {
   const [selectedZone, setSelectedZone] = useState<Zone | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [geoFeedback, setGeoFeedback] = useState<{
+    tone: 'info' | 'error'
+    text: string
+  } | null>(null)
 
   useEffect(() => {
     let active = true
@@ -75,6 +82,62 @@ export function ProfileScreen({ navigation }: Props) {
     if (!selectedZone || zones.some((zone) => zone.id === selectedZone.id)) return zones
     return [selectedZone, ...zones]
   }, [selectedZone, zones])
+
+  async function locateResidence() {
+    setGeoFeedback(null)
+    setLocating(true)
+
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync()
+      if (permission.status !== 'granted') {
+        setGeoFeedback({
+          tone: 'error',
+          text: 'Autorisation refusée. Vous pouvez choisir votre commune dans la liste.',
+        })
+        return
+      }
+
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      })
+      const nearest = nearestCommune({
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      })
+      const allZones = await listZones('')
+      const zone = nearest ? allZones.find((item) => item.code === nearest.code) : undefined
+
+      if (!nearest || !zone) {
+        setGeoFeedback({
+          tone: 'error',
+          text: 'Les communes n’ont pas pu être chargées. Choisissez votre commune dans la liste.',
+        })
+        return
+      }
+
+      if (nearest.distanceKm > 100) {
+        setGeoFeedback({
+          tone: 'error',
+          text: `Votre position semble hors du Bénin (commune la plus proche à ${Math.round(nearest.distanceKm)} km). Choisissez votre commune manuellement.`,
+        })
+        return
+      }
+
+      setSelectedZone(zone)
+      setZoneQuery('')
+      setGeoFeedback({
+        tone: 'info',
+        text: `${zone.name} présélectionnée d’après votre position (environ ${Math.round(nearest.distanceKm)} km). Vérifiez ou corrigez si besoin.`,
+      })
+    } catch {
+      setGeoFeedback({
+        tone: 'error',
+        text: 'Position indisponible. Vérifiez que la localisation est activée, ou choisissez votre commune dans la liste.',
+      })
+    } finally {
+      setLocating(false)
+    }
+  }
 
   async function handleSubmit() {
     setError(null)
@@ -205,7 +268,10 @@ export function ProfileScreen({ navigation }: Props) {
                           accessibilityRole="radio"
                           accessibilityState={{ selected }}
                           accessibilityLabel={`${zone.name}, ${zone.department}`}
-                          onPress={() => setSelectedZone(zone)}
+                          onPress={() => {
+                            setSelectedZone(zone)
+                            setGeoFeedback(null)
+                          }}
                           style={[styles.zoneRow, selected ? styles.zoneRowSelected : null]}
                         >
                           <MapPin
@@ -227,6 +293,30 @@ export function ProfileScreen({ navigation }: Props) {
                 )}
               </View>
             </View>
+
+            <ActionButton
+              label={locating ? 'Localisation…' : 'Utiliser ma position'}
+              tone="secondary"
+              onPress={() => void locateResidence()}
+              loading={locating}
+              icon={<LocateFixed size={20} color={colors.text} aria-hidden />}
+              accessibilityHint="Demande l’autorisation de localisation, puis présélectionne la commune la plus proche."
+            />
+            <Text style={styles.hint}>
+              Votre téléphone demandera l’autorisation. La position sert uniquement à
+              présélectionner la commune : elle n’est ni envoyée ni enregistrée.
+            </Text>
+            {geoFeedback ? (
+              <Text
+                style={[
+                  styles.geoFeedback,
+                  geoFeedback.tone === 'error' ? styles.geoFeedbackError : null,
+                ]}
+                accessibilityLiveRegion="polite"
+              >
+                {geoFeedback.text}
+              </Text>
+            ) : null}
 
             <ActionButton
               label={pending ? 'Enregistrement…' : 'Ouvrir mon espace'}
@@ -409,6 +499,16 @@ function createStyles(colors: ThemeColors) {
       fontSize: fontSize.caption,
       lineHeight: lineHeight.caption,
       color: colors.text3,
+    },
+    geoFeedback: {
+      fontFamily: fonts.body,
+      fontSize: fontSize.caption,
+      lineHeight: lineHeight.caption,
+      color: colors.text2,
+    },
+    geoFeedbackError: {
+      fontFamily: fonts.bodyMedium,
+      color: colors.danger,
     },
     facts: {
       marginTop: spacing.xl,

@@ -6,7 +6,7 @@ import { Brand } from '../components/Brand'
 import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
 import { adminLogin, verifyAdminTotp } from '../features/session/session-api'
-import type { AuthTokens } from '../features/session/session-api'
+import type { AdminLoginResult, AuthTokens } from '../features/session/session-api'
 import { isMfaEnrollmentPending } from '../features/session/token-store'
 
 type Stage = 'password' | 'totp'
@@ -16,9 +16,10 @@ function errorMessage(error: unknown): string {
   return 'La connexion a échoué. Réessayez dans un instant.'
 }
 
-function readMfaToken(tokens: AuthTokens): string | null {
-  const value = (tokens as unknown as { mfaToken?: unknown }).mfaToken
-  return typeof value === 'string' && value.length > 0 ? value : null
+function readMfaToken(tokens: AdminLoginResult): string | null {
+  return 'mfaToken' in tokens && typeof tokens.mfaToken === 'string' && tokens.mfaToken.length > 0
+    ? tokens.mfaToken
+    : null
 }
 
 export function AdminLoginPage() {
@@ -52,7 +53,7 @@ export function AdminLoginPage() {
     try {
       const tokens = await adminLogin({ phone: phone.trim(), password })
 
-      if (tokens.mfaRequired) {
+      if (tokens.mfaRequired === true) {
         const challenge = readMfaToken(tokens)
         if (!challenge) {
           setError(

@@ -1,9 +1,47 @@
+import { ArrowRight, Menu, X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Outlet } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from './Brand'
 import { ThemeToggle } from './ThemeToggle'
 
+const APP_NAV_LINKS = [
+  { to: '/app', label: 'Tableau de bord', exact: true },
+  { to: '/app/pannes', label: 'Mes pannes' },
+  { to: '/app/professionnels', label: 'Professionnels' },
+  { to: '/app/missions', label: 'Missions' },
+  { to: '/app/dossier', label: 'Mon dossier' },
+]
+
 export function SiteLayout({ children }: { children?: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
+  // Ferme le menu mobile à chaque changement de route
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  const closeMenu = () => setMenuOpen(false)
+
+  function navLinkClass(to: string, exact = false) {
+    const isActive = exact
+      ? location.pathname === to
+      : location.pathname === to || location.pathname.startsWith(`${to}/`)
+    return isActive ? 'site-nav__link site-nav__link--active' : 'site-nav__link'
+  }
+
   return (
     <>
       <a className="skip-link" href="#contenu">
@@ -15,20 +53,53 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
           <Brand />
 
           <div className="site-header__right">
-            <nav className="site-nav" aria-label="Navigation principale">
-              <a className="site-nav__link" href="/#parcours">
-                Le parcours
-              </a>
-              <a className="site-nav__link" href="/#socle">
-                État du socle
-              </a>
+            <nav className="site-nav" aria-label="Navigation de l'espace personnel">
+              {APP_NAV_LINKS.map((link) => (
+                <Link
+                  className={navLinkClass(link.to, link.exact)}
+                  to={link.to}
+                  key={link.to}
+                >
+                  {link.label}
+                </Link>
+              ))}
             </nav>
-            <span className="dev-badge">
-              <span className="dev-badge__dot" aria-hidden="true" />
-              Version de développement
-            </span>
-            <ThemeToggle />
+
+            <div className="site-header__actions">
+              <ThemeToggle />
+              <Link className="btn btn--primary btn--sm site-header__cta" to="/app/pannes/nouvelle">
+                Déclarer une panne
+              </Link>
+              <button
+                type="button"
+                className="menu-toggle"
+                aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                aria-expanded={menuOpen}
+                aria-controls="menu-mobile"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
+        </div>
+
+        <div className={menuOpen ? 'mobile-menu mobile-menu--open' : 'mobile-menu'} id="menu-mobile">
+          <nav className="container mobile-menu__nav" aria-label="Navigation mobile">
+            {APP_NAV_LINKS.map((link) => (
+              <Link className="mobile-menu__link" to={link.to} key={link.to} onClick={closeMenu}>
+                {link.label}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
+            <Link
+              className="btn btn--primary btn--block"
+              to="/app/pannes/nouvelle"
+              onClick={closeMenu}
+            >
+              Déclarer une panne
+            </Link>
+          </nav>
         </div>
       </header>
 
@@ -36,20 +107,44 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
 
       <footer className="site-footer">
         <div className="container site-footer__inner">
-          <div>
-            <Brand />
-            <p className="site-footer__note" style={{ marginTop: 18 }}>
-              Plateforme de mise en relation entre clients et électriciens vérifiés. Le badge
-              « Certifié ÉLECTRO ASSIST » atteste d’une évaluation interne réussie : il ne constitue
-              pas un diplôme.
+          <div className="site-footer__brand">
+            <Brand tone="onDark" />
+            <p className="site-footer__note">
+              Plateforme de mise en relation entre clients et électriciens vérifiés au Bénin.
+              Dossier contrôlé avant mission, devis accepté avant travaux, compte rendu et avis
+              authentifié après l’intervention.
             </p>
           </div>
 
-          <div className="site-footer__meta">
-            <span>Étape 1 — identité et accès</span>
-            <span>Cotonou, Bénin</span>
-            <span>© 2026 ÉLECTRO ASSIST 24H</span>
+          <nav className="site-footer__col" aria-label="Plateforme">
+            <h2>Plateforme</h2>
+            <Link to="/">Accueil</Link>
+            <Link to="/app/pannes">Mes pannes</Link>
+            <Link to="/app/professionnels">Professionnels</Link>
+            <Link to="/app/missions">Missions</Link>
+          </nav>
+
+          <nav className="site-footer__col" aria-label="Accès">
+            <h2>Accès</h2>
+            <Link to="/app">Tableau de bord</Link>
+            <Link to="/app/dossier">Mon dossier professionnel</Link>
+            <Link to="/connexion">Changer de compte</Link>
+          </nav>
+
+          <div className="site-footer__col">
+            <h2>Contact</h2>
+            <p>Cotonou, Bénin</p>
+            <p>République du Bénin</p>
+            <p className="site-footer__muted">Assistance via le centre de confiance.</p>
           </div>
+        </div>
+
+        <div className="container site-footer__bar">
+          <p className="site-footer__legal">
+            Le badge « Certifié ÉLECTRO ASSIST » atteste d’une évaluation interne réussie : il ne
+            constitue pas un diplôme.
+          </p>
+          <span className="site-footer__copy">© 2026 ÉLECTRO ASSIST 24H</span>
         </div>
       </footer>
     </>

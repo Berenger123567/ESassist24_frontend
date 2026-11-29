@@ -60,14 +60,14 @@ téléphone physique doit le joindre.
 ## Contrat d'API
 
 `src/lib/api/schema.d.ts` est généré depuis OpenAPI et ne doit jamais être modifié à la main.
-`src/lib/api/client.ts` expose le client typé, les en-têtes `X-Client-Platform: mobile` et
-`X-Device-Id`, le jeton `Authorization` en mémoire, le format d'erreur normatif et la clé
-d'idempotence.
+`src/lib/api/client.ts` expose le client typé, les en-têtes `X-Client-Platform` (`android` ou
+`ios`, `web` en aperçu) et `X-Device-Id`, le jeton `Authorization` en mémoire, le format
+d'erreur normatif et la clé d'idempotence. Le backend refuse toute autre valeur.
 
 `.npmrc` active `legacy-peer-deps` : `openapi-typescript@7` déclare TypeScript 5 comme pair,
 alors qu'Expo SDK 58 utilise TypeScript 6. La génération fonctionne avec TypeScript 6.
 
-## Navigation (étapes 0 et 1)
+## Navigation (étapes 0 à 2)
 
 | Écran | Contenu |
 |---|---|
@@ -76,6 +76,9 @@ alors qu'Expo SDK 58 utilise TypeScript 6. La génération fonctionne avec TypeS
 | `Verification` | C-02 : code à 6 chiffres, compte à rebours et renvoi |
 | `Profil` | C-03 : prénom, nom et commune issue du référentiel |
 | `Espace` | Espace protégé : identité, commune et déconnexion |
+| `Dossier` | E-02 : synthèse du dossier professionnel et des pièces |
+| `ProfilPro` | Spécialités, zones d'intervention, expérience et bio |
+| `Documents` | Dépôt et suivi des pièces justificatives |
 
 La session est restaurée par `SessionProvider`. Tant qu'elle est anonyme, l'espace protégé
 n'est pas déclaré dans le navigateur : la garde est structurelle. Après vérification du code,

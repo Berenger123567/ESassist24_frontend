@@ -1,6 +1,9 @@
-import { LogOut, MapPin, ShieldCheck } from 'lucide-react'
+import { ChevronRight, ClipboardCheck, ClipboardList, FileText, LogOut, MapPin, ShieldCheck, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
+import { DataError } from '../components/DataError'
+import { Spinner } from '../components/Spinner'
 import { useSession } from '../features/session/session-context'
 import { getMe } from '../features/session/session-api'
 import type { Me } from '../features/session/session-api'
@@ -23,6 +26,7 @@ export function AppHomePage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [signingOut, setSigningOut] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -47,7 +51,7 @@ export function AppHomePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadKey])
 
   async function handleSignOut() {
     setSigningOut(true)
@@ -69,21 +73,28 @@ export function AppHomePage() {
           <p className="account-kicker">Espace personnel · après connexion</p>
           <h1>Bonjour{textValue(me?.firstName) ? `, ${textValue(me?.firstName)}` : ''}</h1>
           <p className="account-lead">
-            La session est ouverte et le jeton d’accès est détenu en mémoire. Les modules métier
-            (déclarations, missions, devis) arrivent aux étapes suivantes.
+            Déclarez une panne, suivez vos demandes et trouvez un professionnel vérifié dans
+            votre commune. La mise en relation reste encadrée : devis accepté avant travaux,
+            compte rendu après intervention.
           </p>
         </div>
 
         <button className="btn btn--outline" type="button" onClick={handleSignOut} disabled={signingOut}>
-          <LogOut size={17} aria-hidden="true" />
+          {signingOut ? <Spinner /> : <LogOut size={17} aria-hidden="true" />}
           {signingOut ? 'Déconnexion…' : 'Se déconnecter'}
         </button>
       </div>
 
       {error ? (
-        <div className="auth-alert auth-alert--error" role="alert">
-          {error}
-        </div>
+        <DataError
+          message={error}
+          onRetry={() => {
+            setLoading(true)
+            setError(null)
+            setReloadKey((key) => key + 1)
+          }}
+          retrying={loading}
+        />
       ) : null}
 
       <div className="account-grid">
@@ -147,6 +158,34 @@ export function AppHomePage() {
           </p>
         </section>
       </div>
+
+      <nav className="market-shortcuts" aria-label="Actions principales">
+        <Link className="market-shortcut" to="/app/pannes/nouvelle">
+          <ClipboardList size={18} aria-hidden="true" />
+          <span>Déclarer une panne</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="market-shortcut" to="/app/pannes">
+          <FileText size={18} aria-hidden="true" />
+          <span>Mes demandes</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="market-shortcut" to="/app/missions">
+          <ClipboardCheck size={18} aria-hidden="true" />
+          <span>Mes missions et messages</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="market-shortcut" to="/app/professionnels">
+          <Users size={18} aria-hidden="true" />
+          <span>Trouver un électricien</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+        <Link className="market-shortcut" to="/app/dossier">
+          <ShieldCheck size={18} aria-hidden="true" />
+          <span>Mon dossier professionnel</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      </nav>
 
       <div className="account-security">
         <ShieldCheck size={20} aria-hidden="true" />

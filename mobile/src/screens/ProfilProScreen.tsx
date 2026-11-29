@@ -25,7 +25,7 @@ import {
   listZones,
   updateProfessionalProfile,
 } from '../features/session/session-api'
-import type { ProfessionalProfile, Specialty, Zone } from '../features/session/session-api'
+import type { Specialty, Zone } from '../features/session/session-api'
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider'
 import { fonts, fontSize, lineHeight, minTouchTarget, radii, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
@@ -35,7 +35,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'ProfilPro'>
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message
-  return 'Le profil n\u2019a pas pu \u00eatre enregistr\u00e9. R\u00e9essayez dans un instant.'
+  return 'Le profil n’a pas pu être enregistré. Réessayez dans un instant.'
 }
 
 export function ProfilProScreen({ navigation }: Props) {
@@ -71,7 +71,7 @@ export function ProfilProScreen({ navigation }: Props) {
         }
       })
       .catch(() => {
-        if (active) setError('Les donn\u00e9es n\u2019ont pas pu \u00eatre charg\u00e9es.')
+        if (active) setError('Les données n’ont pas pu être chargées.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -111,15 +111,15 @@ export function ProfilProScreen({ navigation }: Props) {
 
     const years = parseInt(experienceYears, 10)
     if (!experienceYears || isNaN(years) || years < 0 || years > 60) {
-      setError('Renseignez un nombre d\u2019ann\u00e9es d\u2019exp\u00e9rience entre 0 et 60.')
+      setError('Renseignez un nombre d’années d’expérience entre 0 et 60.')
       return
     }
     if (selectedSpecialtyIds.length === 0) {
-      setError('Choisissez au moins une sp\u00e9cialit\u00e9.')
+      setError('Choisissez au moins une spécialité.')
       return
     }
     if (selectedZoneIds.length === 0) {
-      setError('Choisissez au moins une zone d\u2019intervention.')
+      setError('Choisissez au moins une zone d’intervention.')
       return
     }
 
@@ -175,11 +175,11 @@ export function ProfilProScreen({ navigation }: Props) {
             <View style={styles.section}>
               <View style={styles.sectionHead}>
                 <Briefcase size={18} color={colors.primaryInk} aria-hidden />
-                <Text style={styles.sectionTitle}>Exp\u00e9rience</Text>
+                <Text style={styles.sectionTitle}>Expérience</Text>
               </View>
 
               <FormField
-                label="Ann\u00e9es d\u2019exp\u00e9rience"
+                label="Années d’expérience"
                 value={experienceYears}
                 onChangeText={setExperienceYears}
                 keyboardType="number-pad"
@@ -192,7 +192,7 @@ export function ProfilProScreen({ navigation }: Props) {
                   accessibilityLabel="Bio"
                   value={bio}
                   onChangeText={setBio}
-                  placeholder="D\u00e9crivez votre parcours en quelques lignes."
+                  placeholder="Décrivez votre parcours en quelques lignes."
                   placeholderTextColor={colors.text3}
                   multiline
                   numberOfLines={3}
@@ -202,8 +202,8 @@ export function ProfilProScreen({ navigation }: Props) {
             </View>
 
             <View style={[styles.section, { marginTop: spacing.base }]}>
-              <Text style={styles.sectionTitle}>Sp\u00e9cialit\u00e9s</Text>
-              <Text style={styles.hint}>Cochez toutes les sp\u00e9cialit\u00e9s que vous pratiquez.</Text>
+              <Text style={styles.sectionTitle}>Spécialités</Text>
+              <Text style={styles.hint}>Cochez toutes les spécialités que vous pratiquez.</Text>
               <View style={styles.checkGrid}>
                 {specialties.map((spec) => {
                   const checked = selectedSpecialtyIds.includes(spec.id)
@@ -232,10 +232,10 @@ export function ProfilProScreen({ navigation }: Props) {
             <View style={[styles.section, { marginTop: spacing.base }]}>
               <View style={styles.sectionHead}>
                 <MapPin size={18} color={colors.primaryInk} aria-hidden />
-                <Text style={styles.sectionTitle}>Zones d\u2019intervention</Text>
+                <Text style={styles.sectionTitle}>Zones d’intervention</Text>
               </View>
               <Text style={styles.hint}>
-                S\u00e9lectionnez toutes les communes o\u00f9 vous intervenez.
+                Sélectionnez toutes les communes où vous intervenez.
               </Text>
 
               <View style={styles.searchRow}>
@@ -244,7 +244,7 @@ export function ProfilProScreen({ navigation }: Props) {
                   accessibilityLabel="Rechercher une commune"
                   value={zoneQuery}
                   onChangeText={setZoneQuery}
-                  placeholder="Cotonou, Porto-Novo\u2026"
+                  placeholder="Cotonou, Porto-Novo…"
                   placeholderTextColor={colors.text3}
                   style={styles.searchInput}
                   returnKeyType="search"
@@ -254,7 +254,7 @@ export function ProfilProScreen({ navigation }: Props) {
               <View style={styles.zoneList}>
                 {zonesLoading ? (
                   <Text style={styles.hint} accessibilityLiveRegion="polite">
-                    Chargement des communes\u2026
+                    Chargement des communes…
                   </Text>
                 ) : zones.length === 0 ? (
                   <Text style={styles.hint}>Aucune commune ne correspond.</Text>
@@ -289,7 +289,7 @@ export function ProfilProScreen({ navigation }: Props) {
               {selectedZoneIds.length > 0 ? (
                 <Text style={styles.hint}>
                   {selectedZoneIds.length} commune
-                  {selectedZoneIds.length > 1 ? 's' : ''} s\u00e9lectionn\u00e9e
+                  {selectedZoneIds.length > 1 ? 's' : ''} sélectionnée
                   {selectedZoneIds.length > 1 ? 's' : ''}.
                 </Text>
               ) : null}
@@ -297,7 +297,7 @@ export function ProfilProScreen({ navigation }: Props) {
 
             <View style={styles.saveBtn}>
               <ActionButton
-                label={pending ? 'Enregistrement\u2026' : 'Enregistrer le profil'}
+                label={pending ? 'Enregistrement…' : 'Enregistrer le profil'}
                 onPress={() => void handleSave()}
                 loading={pending}
                 icon={<Save size={20} color={colors.ink900} aria-hidden />}

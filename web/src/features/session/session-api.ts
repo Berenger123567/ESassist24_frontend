@@ -5,7 +5,7 @@
  * serveur. Le client se contente de transmettre et d'afficher ses réponses.
  */
 
-import { ApiError, api } from '../../lib/api/client'
+import { API_BASE_URL, ApiError, api } from '../../lib/api/client'
 import type { components } from '../../lib/api/schema'
 import { getCsrfToken, getDeviceId } from './token-store'
 
@@ -90,10 +90,21 @@ export async function updateProfile(input: {
 }
 
 export async function listZones(query: string): Promise<Zone[]> {
-  const { data } = await api.GET('/api/v1/zones', {
-    params: { query: { limit: 50, q: query.trim() || undefined } },
-  })
-  return data?.data ?? []
+  // Le contrat plafonne une page à 50 éléments ; on parcourt les pages pour
+  // exposer les 77 communes du référentiel, pas seulement les 50 premières.
+  const zones: Zone[] = []
+  let cursor: string | undefined
+
+  for (let page = 0; page < 20; page += 1) {
+    const { data } = await api.GET('/api/v1/zones', {
+      params: { query: { limit: 50, q: query.trim() || undefined, cursor } },
+    })
+    zones.push(...(data?.data ?? []))
+    cursor = data?.nextCursor ?? undefined
+    if (!cursor) break
+  }
+
+  return zones
 }
 
 // ─── Étape 2 — Dossier professionnel ────────────────────────────────────────
@@ -111,9 +122,15 @@ export async function listSpecialties(): Promise<Specialty[]> {
 }
 
 export async function getProfessionalProfile(): Promise<ProfessionalProfile | null> {
-  const { data, response } = await api.GET('/api/v1/professionals/me', {})
-  if (response.status === 404) return null
-  return data ?? null
+  try {
+    const { data } = await api.GET('/api/v1/professionals/me', {})
+    return data ?? null
+  } catch (error) {
+    // Le middleware transforme tout statut non-2xx en ApiError : un dossier pas
+    // encore créé est un 404 attendu, pas une panne.
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
 }
 
 export async function updateProfessionalProfile(input: {
@@ -141,12 +158,18 @@ export async function getDocumentUploadUrl(input: {
   return data ?? emptyResponse()
 }
 
+function resolveApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url
+  const base = API_BASE_URL.replace(/\/$/, '')
+  return `${base}${url.startsWith('/') ? url : `/${url}`}`
+}
+
 export async function uploadDocumentFile(
   uploadUrl: string,
   file: File,
   contentType: string,
 ): Promise<void> {
-  const response = await fetch(uploadUrl, {
+  const response = await fetch(resolveApiUrl(uploadUrl), {
     method: 'PUT',
     headers: { 'Content-Type': contentType },
     body: file,

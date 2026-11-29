@@ -1,5 +1,5 @@
 ﻿import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { CheckCircle2, ChevronRight, Clock3, FileText, ShieldAlert, UserRound } from 'lucide-react-native'
+import { ChevronRight, FileText, ShieldAlert, UserRound } from 'lucide-react-native'
 import { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -19,28 +19,28 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Dossier'>
 
 const STATUS_META: Record<string, { label: string; colorKey: keyof ThemeColors }> = {
   PENDING: { label: 'En attente', colorKey: 'warning' },
-  APPROVED: { label: 'Approuv\u00e9', colorKey: 'success' },
-  REJECTED: { label: 'Refus\u00e9', colorKey: 'danger' },
+  APPROVED: { label: 'Approuvé', colorKey: 'success' },
+  REJECTED: { label: 'Refusé', colorKey: 'danger' },
 }
 
 function docStatusLabel(status: string): string {
   const map: Record<string, string> = {
     PENDING: 'En attente',
     SUBMITTED: 'Soumis',
-    APPROVED: 'Approuv\u00e9',
-    REJECTED: 'Refus\u00e9',
-    EXPIRED: 'Expir\u00e9',
+    APPROVED: 'Approuvé',
+    REJECTED: 'Refusé',
+    EXPIRED: 'Expiré',
   }
   return map[status] ?? status
 }
 
 function docTypeLabel(type: string): string {
   const map: Record<string, string> = {
-    ID_CARD: 'Carte d\u2019identit\u00e9',
+    ID_CARD: 'Carte d’identité',
     PROFILE_PHOTO: 'Photo de profil',
-    DIPLOMA: 'Dipl\u00f4me',
+    DIPLOMA: 'Diplôme',
     PROFESSIONAL_CERTIFICATE: 'Certificat professionnel',
-    REFERENCE_LETTER: 'Lettre de r\u00e9f\u00e9rence',
+    REFERENCE_LETTER: 'Lettre de référence',
     WORK_PHOTO: 'Photo de chantier',
   }
   return map[type] ?? type
@@ -71,7 +71,7 @@ export function DossierScreen({ navigation }: Props) {
         setError(
           cause instanceof ApiError
             ? cause.message
-            : 'Le dossier n\u2019a pas pu \u00eatre charg\u00e9.',
+            : 'Le dossier n’a pas pu être chargé.',
         )
       })
       .finally(() => { if (active) setLoading(false) })
@@ -107,7 +107,7 @@ export function DossierScreen({ navigation }: Props) {
           <Text style={styles.kicker}>Étape 2 · E-02</Text>
           <Text style={styles.title}>Dossier professionnel</Text>
           <Text style={styles.lead}>
-            Sp\u00e9cialit\u00e9s, zones d\u2019intervention et pi\u00e8ces justificatives examin\u00e9es par le centre de
+            Spécialités, zones d’intervention et pièces justificatives examinées par le centre de
             confiance avant toute mission.
           </Text>
           {profile && statusMeta ? (
@@ -124,7 +124,7 @@ export function DossierScreen({ navigation }: Props) {
         ) : loading ? (
           <View style={styles.loadingRow} accessibilityLiveRegion="polite">
             <ActivityIndicator color={colors.primary600} />
-            <Text style={styles.muted}>Chargement\u2026</Text>
+            <Text style={styles.muted}>Chargement…</Text>
           </View>
         ) : (
           <>
@@ -145,15 +145,15 @@ export function DossierScreen({ navigation }: Props) {
               {profile ? (
                 <>
                   <View style={styles.row}>
-                    <Text style={styles.rowLabel}>Exp\u00e9rience</Text>
+                    <Text style={styles.rowLabel}>Expérience</Text>
                     <Text style={styles.rowValue}>{profile.experienceYears} ans</Text>
                   </View>
                   <View style={styles.row}>
-                    <Text style={styles.rowLabel}>Sp\u00e9cialit\u00e9s</Text>
+                    <Text style={styles.rowLabel}>Spécialités</Text>
                     <Text style={[styles.rowValue, styles.rowValueWrap]}>
                       {profile.specialties.length > 0
                         ? profile.specialties.map((s) => s.label).join(', ')
-                        : '\u2014'}
+                        : '—'}
                     </Text>
                   </View>
                   <View style={[styles.row, styles.rowLast]}>
@@ -161,13 +161,13 @@ export function DossierScreen({ navigation }: Props) {
                     <Text style={[styles.rowValue, styles.rowValueWrap]}>
                       {profile.zones.length > 0
                         ? profile.zones.map((z) => z.name).join(', ')
-                        : '\u2014'}
+                        : '—'}
                     </Text>
                   </View>
                 </>
               ) : (
                 <Text style={styles.empty}>
-                  Aucun profil. Appuyez pour renseigner vos sp\u00e9cialit\u00e9s et zones.
+                  Aucun profil. Appuyez pour renseigner vos spécialités et zones.
                 </Text>
               )}
             </Pressable>
@@ -175,13 +175,13 @@ export function DossierScreen({ navigation }: Props) {
             <Pressable
               style={[styles.card, { marginTop: spacing.base }]}
               accessibilityRole="button"
-              accessibilityLabel="Pi\u00e8ces justificatives"
+              accessibilityLabel="Pièces justificatives"
               onPress={() => navigation.navigate('Documents')}
             >
               <View style={styles.cardHead}>
                 <View style={styles.cardTitleRow}>
                   <FileText size={18} color={colors.primaryInk} aria-hidden />
-                  <Text style={styles.cardTitle}>Pi\u00e8ces justificatives</Text>
+                  <Text style={styles.cardTitle}>Pièces justificatives</Text>
                 </View>
                 <ChevronRight size={18} color={colors.text3} aria-hidden />
               </View>
@@ -208,11 +208,11 @@ export function DossierScreen({ navigation }: Props) {
                 })
               ) : (
                 <Text style={styles.empty}>
-                  Aucune pi\u00e8ce d\u00e9pos\u00e9e. Appuyez pour t\u00e9l\u00e9verser vos documents.
+                  Aucune pièce déposée. Appuyez pour téléverser vos documents.
                 </Text>
               )}
               {docs.length > 4 ? (
-                <Text style={styles.muted}>+{docs.length - 4} autre(s)\u2026</Text>
+                <Text style={styles.muted}>+{docs.length - 4} autre(s)…</Text>
               ) : null}
             </Pressable>
 
@@ -220,7 +220,7 @@ export function DossierScreen({ navigation }: Props) {
               <View style={styles.decisionCard}>
                 <ShieldAlert size={18} color={colors.danger} aria-hidden />
                 <View style={styles.decisionBody}>
-                  <Text style={styles.decisionTitle}>Motif de la d\u00e9cision</Text>
+                  <Text style={styles.decisionTitle}>Motif de la décision</Text>
                   <Text style={styles.decisionText}>{typeof profile.decisionReason === 'string' ? profile.decisionReason : ''}</Text>
                 </View>
               </View>

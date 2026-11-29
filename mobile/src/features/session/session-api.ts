@@ -5,7 +5,7 @@
  * de tentatives et de la rotation des jetons. Le client transmet et affiche.
  */
 
-import { ApiError, api } from '../../lib/api/client'
+import { API_BASE_URL, ApiError, api, clientPlatform } from '../../lib/api/client'
 import type { components } from '../../lib/api/schema'
 import {
   getDeviceId,
@@ -29,7 +29,7 @@ export const DEFAULT_OTP_CHANNEL: OtpChannel = 'WHATSAPP'
 const USER_AGENT = 'electro-assist-mobile/0.0.0'
 
 function baseHeaders(): { 'user-agent': string; 'x-client-platform': string } {
-  return { 'user-agent': USER_AGENT, 'x-client-platform': 'mobile' }
+  return { 'user-agent': USER_AGENT, 'x-client-platform': clientPlatform() }
 }
 
 async function deviceHeaders(): Promise<{
@@ -79,13 +79,16 @@ export async function refreshSession(): Promise<AuthTokens> {
   if (!refreshToken) {
     throw new ApiError('Aucun jeton de renouvellement disponible.', 'NO_REFRESH_TOKEN', 401)
   }
-  if (!csrfToken) {
+  // Le backend n'émet et n'exige le CSRF que pour la plateforme web (cookie
+  // httpOnly). En natif, l'exiger bloquerait tout renouvellement de session.
+  if (clientPlatform() === 'web' && !csrfToken) {
     throw new ApiError('Aucun jeton CSRF disponible.', 'NO_CSRF_TOKEN', 401)
   }
 
+  const headers = await deviceHeaders()
   const { data } = await api.POST('/api/v1/auth/refresh', {
     params: {
-      header: { ...(await deviceHeaders()), 'x-csrf-token': csrfToken },
+      header: csrfToken ? { ...headers, 'x-csrf-token': csrfToken } : headers,
     },
     body: { refreshToken, deviceId },
   })
@@ -112,10 +115,21 @@ export async function updateProfile(input: {
 }
 
 export async function listZones(query: string): Promise<Zone[]> {
-  const { data } = await api.GET('/api/v1/zones', {
-    params: { query: { limit: 50, q: query.trim() || undefined } },
-  })
-  return data?.data ?? []
+  // Le contrat plafonne une page à 50 éléments ; on parcourt les pages pour
+  // exposer les 77 communes du référentiel, pas seulement les 50 premières.
+  const zones: Zone[] = []
+  let cursor: string | undefined
+
+  for (let page = 0; page < 20; page += 1) {
+    const { data } = await api.GET('/api/v1/zones', {
+      params: { query: { limit: 50, q: query.trim() || undefined, cursor } },
+    })
+    zones.push(...(data?.data ?? []))
+    cursor = data?.nextCursor ?? undefined
+    if (!cursor) break
+  }
+
+  return zones
 }
 
 // ─── Étape 2 — Dossier professionnel ────────────────────────────────────────
@@ -133,9 +147,15 @@ export async function listSpecialties(): Promise<Specialty[]> {
 }
 
 export async function getProfessionalProfile(): Promise<ProfessionalProfile | null> {
-  const { data, response } = await api.GET('/api/v1/professionals/me', {})
-  if (response.status === 404) return null
-  return data ?? null
+  try {
+    const { data } = await api.GET('/api/v1/professionals/me', {})
+    return data ?? null
+  } catch (error) {
+    // Le middleware transforme tout statut non-2xx en ApiError : un dossier pas
+    // encore créé est un 404 attendu, pas une panne.
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
 }
 
 export async function updateProfessionalProfile(input: {
@@ -164,16 +184,47 @@ export async function getDocumentUploadUrl(input: {
   return data ?? emptyResponse()
 }
 
+function resolveApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url
+  const base = API_BASE_URL.replace(/\/$/, '')
+  return `${base}${url.startsWith('/') ? url : `/${url}`}`
+}
+
 export async function uploadDocumentBlob(
   uploadUrl: string,
   blob: Blob,
   contentType: string,
 ): Promise<void> {
-  const response = await fetch(uploadUrl, {
+  const response = await fetch(resolveApiUrl(uploadUrl), {
     method: 'PUT',
     headers: { 'Content-Type': contentType },
     body: blob,
   })
+  if (!response.ok) {
+    throw new ApiError('Le téléversement a échoué. Réessayez.', 'UPLOAD_FAILED', response.status)
+  }
+}
+
+/**
+ * Téléverse un fichier local sur natif : `fetch` de React Native ne lit pas les
+ * URI `file://`, on passe par `expo/fetch` et un `File` d'`expo-file-system`.
+ */
+export async function uploadDocumentFile(
+  uploadUrl: string,
+  fileUri: string,
+  contentType: string,
+): Promise<void> {
+  const [{ File }, { fetch: expoFetch }] = await Promise.all([
+    import('expo-file-system'),
+    import('expo/fetch'),
+  ])
+
+  const response = await expoFetch(resolveApiUrl(uploadUrl), {
+    method: 'PUT',
+    headers: { 'Content-Type': contentType },
+    body: new File(fileUri),
+  })
+
   if (!response.ok) {
     throw new ApiError('Le téléversement a échoué. Réessayez.', 'UPLOAD_FAILED', response.status)
   }

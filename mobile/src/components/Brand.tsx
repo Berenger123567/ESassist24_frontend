@@ -16,7 +16,7 @@ export function Brand({ tone = 'dark', compact = false }: BrandProps) {
   return (
     <View style={styles.root} accessibilityRole="header">
       <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no">
-        <Zap size={compact ? 18 : 20} color="#0F172A" strokeWidth={2.4} />
+        <Zap size={compact ? 18 : 20} color="#F5C62D" strokeWidth={2.4} />
       </View>
       <View>
         <Text style={[styles.name, isLight ? styles.nameLight : null]}>ÉLECTRO ASSIST 24H</Text>
@@ -43,7 +43,7 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: radii.sm,
-      backgroundColor: colors.primary500,
+      backgroundColor: '#06245C',
     },
     name: {
       fontFamily: fonts.headingBold,

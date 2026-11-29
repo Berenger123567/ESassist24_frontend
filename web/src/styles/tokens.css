@@ -1,72 +1,79 @@
 /**
  * Design tokens — ÉLECTRO ASSIST 24H
  *
- * Source de vérité : Document 2 « Normes et standards » §3 (19 novembre 2026).
- * Thème ambre électrique sur encre, mode clair et mode sombre.
- * Inter uniquement, échelle 13 / 16 / 18 / 22 / 28, grille d'espacement 4.
- *
- * Les alias `--navy-*` et `--gold-*` sont conservés le temps de la migration
- * des feuilles existantes ; ils pointent vers les tokens sémantiques afin que
- * le mode sombre bascule sans couleur écrite en dur dans un écran.
+ * Palette unifiée avec la landing page (Mission.txt) :
+ * Bleu nuit #06245C, bleu royal #0645BF, bleu clair #2478D9,
+ * jaune #F5C62D (accent réservé), fond #EDF4FC, texte #101F39.
+ * Typographie Roboto (avec Inter en repli), grille d'espacement de 4.
  */
 :root {
   color-scheme: light;
 
-  /* ---------- Palette Doc 2 §3.2 (mode clair) ---------- */
-  --primary-500: #ffb300;
-  --primary-600: #e69a00;
-  --primary-100: #fff3cd;
+  /* ---------- Palette de marque ---------- */
+  --primary-700: #06245c; /* Bleu nuit, appui & surfaces sombres */
+  --primary-500: #0645bf; /* Bleu royal, couleur d'action dominante */
+  --primary-600: #05389b; /* Survol */
+  --primary-100: #e6effc; /* Teinte douce */
+  --secondary-500: #2478d9; /* Bleu clair secondaire */
+  --accent-500: #f5c62d; /* Jaune accent */
+  --accent-600: #d9ac1b;
+  --accent-100: #fff5e5;
 
-  --ink-900: #0f172a;
-  --ink-700: #334155;
-  --ink-500: #64748b;
-  --ink-300: #cbd5e1;
-  --ink-100: #f1f5f9;
+  --ink-900: #101f39; /* Texte principal */
+  --ink-700: #33415c;
+  --ink-500: #5c6b82; /* Texte secondaire */
+  --ink-300: #c9d6e8;
+  --ink-100: #edf4fc; /* Fond général */
   --surface: #ffffff;
 
-  --action-600: #2563eb;
-  --success-700: #15803d;
-  --warning-700: #b45309;
-  --danger-600: #dc2626;
-  --info-700: #0369a1;
+  --action-600: #0645bf;
+  --success-700: #1e7150;
+  --warning-700: #8a5a00;
+  --danger-600: #c64e4e;
+  --info-700: #2478d9;
 
   /* ---------- Tokens sémantiques (mode clair) ---------- */
-  --canvas: var(--ink-100);
-  --surface-2: #f8fafc;
-  --surface-3: #e7edf5;
-  --border: var(--ink-300);
-  --border-strong: var(--ink-500);
-  --rule: var(--ink-300);
+  --canvas: #edf4fc; /* Fond bleu glacier léger */
+  --surface-2: #f4f8fe;
+  --surface-3: #e3eefc;
+  --border: #d8e4f3;
+  --border-strong: #9cb3d1;
+  --rule: #e1ebf7;
 
   --text: var(--ink-900);
-  --text-2: var(--ink-700);
-  --text-3: var(--ink-500);
-  --text-inverse: #f8fafc;
+  --text-2: #3b4b66;
+  --text-3: #5c6b82;
+  --text-inverse: #f4f8fe;
 
   --action: var(--action-600);
   --success: var(--success-700);
-  --success-bg: #dcfce7;
+  --success-bg: #e1f1e9;
   --warning: var(--warning-700);
-  --warning-bg: #fef3c7;
-  --danger: var(--danger-600);
-  --danger-bg: #fee2e2;
+  --warning-bg: #fff5e5;
+  --danger: #a84444;
+  --danger-bg: #fbe9e9;
   --info: var(--info-700);
-  --info-bg: #e0f2fe;
+  --info-bg: #e6effc;
 
-  /* Ambre réservé au texte sur fond clair : assez sombre pour 4,5:1. */
-  --primary-ink: #b45309;
+  /* Bleu nuit pour texte sur fond clair */
+  --primary-ink: #06245c;
   --primary-soft: var(--primary-100);
+  --accent: var(--accent-500);
+  --accent-ink: #7d5710;
+  --accent-soft: var(--accent-100);
 
-  /* Niveaux (Doc 2 §3.4) */
-  --bronze: #a16207;
-  --silver: #94a3b8;
-  --gold-level: #eab308;
-  --platinum: #475569;
+  /* Niveaux (badges) */
+  --bronze: #b87333;
+  --silver: #9ca3af;
+  --gold-level: #d4a017;
+  --platinum: #5b6c7d;
 
   /* ---------- Alias de migration ---------- */
   --white: #ffffff;
-  --navy-950: #070d18;
-  --navy-900: #0b1220;
+  --navy-950: #04183d;
+  --navy-900: #06245c;
+  --footer-text: #d6e4f7;
+  --footer-text-muted: #9eb7dc;
   --navy-800: var(--text);
   --navy-700: var(--text-2);
   --navy-600: var(--border-strong);
@@ -74,24 +81,24 @@
   --navy-100: var(--rule);
   --navy-050: var(--surface-2);
 
-  --gold-700: var(--primary-ink);
-  --gold-600: var(--primary-600);
-  --gold-500: var(--primary-500);
-  --gold-300: #ffd166;
-  --gold-100: var(--primary-soft);
+  --gold-700: var(--accent-ink);
+  --gold-600: var(--accent-600);
+  --gold-500: var(--accent-500);
+  --gold-300: #f8d86b;
+  --gold-100: var(--accent-soft);
 
-  /* ---------- Typographie Doc 2 §3.5 ---------- */
+  /* ---------- Typographie ---------- */
   --font-heading:
-    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    'Roboto', 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-body:
-    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    'Roboto', 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
 
   --text-xs: 0.8125rem; /* Légende 13/18 */
-  --text-sm: 1rem; /* Texte 16/24 */
-  --text-base: 1rem;
+  --text-sm: 0.875rem; /* Interface 14/21 */
+  --text-base: 1rem; /* Texte 16/24 */
   --text-lg: 1.125rem; /* Sous-titre 18/24 */
   --text-xl: 1.375rem; /* Titre 22/28 */
-  --text-2xl: 1.375rem;
+  --text-2xl: 1.5rem;
   --text-3xl: 1.75rem; /* Affichage 28/34 */
   --text-display: 1.75rem;
 
@@ -101,37 +108,37 @@
   --line-text: 1.5rem;
   --line-caption: 1.125rem;
 
-  /* ---------- Espacements Doc 2 §3.5 : grille de 4 ---------- */
+  /* ---------- Espacements : grille de 4 ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 24px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --space-10: 48px;
+  --space-10: 40px;
   --space-12: 48px;
-  --space-16: 48px;
-  --space-20: 48px;
-  --space-24: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
 
-  /* ---------- Formes Doc 2 §3.5 ---------- */
-  --radius-xs: 4px;
-  --radius-sm: 8px; /* Champs et boutons */
-  --radius-md: 12px; /* Cartes */
-  --radius-lg: 12px;
-  --radius-xl: 16px; /* Panneaux du bas, coins supérieurs */
+  /* ---------- Formes ---------- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* ---------- Ombres Doc 2 §3.5 : trois niveaux ---------- */
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.18);
+  /* ---------- Ombres bleutées douces ---------- */
+  --shadow-sm: 0 2px 6px rgba(6, 36, 92, 0.06);
+  --shadow-md: 0 6px 20px rgba(6, 36, 92, 0.09);
+  --shadow-lg: 0 18px 48px rgba(6, 36, 92, 0.14);
 
-  /* ---------- Mouvement Doc 2 §4 ---------- */
+  /* ---------- Mouvement ---------- */
   --motion-touch: 100ms;
   --motion-state: 150ms;
-  --motion-appear: 200ms;
+  --motion-appear: 220ms;
   --motion-sheet: 280ms;
   --motion-screen: 250ms;
   --motion-skeleton: 1200ms;
@@ -140,49 +147,51 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* ---------- Gabarit ---------- */
-  --container: 1120px;
+  --container: 1200px;
   --container-narrow: 760px;
-  --header-height: 76px;
-  --focus-ring: var(--action);
+  --header-height: 72px;
+  --focus-ring: var(--primary-500);
 
   /* ---------- Couches ---------- */
   --z-header: 100;
   --z-overlay: 200;
 }
 
-/* ---------- Mode sombre Doc 2 §3.3 ---------- */
+/* ---------- Mode sombre ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --canvas: #0b1220;
-  --surface: #111a2e;
-  --surface-2: #1b263b;
-  --surface-3: #243049;
-  --border: #2a3650;
-  --border-strong: #3a4868;
-  --rule: #2a3650;
+  --canvas: #07142c;
+  --surface: #0c1e3e;
+  --surface-2: #122850;
+  --surface-3: #193466;
+  --border: #234278;
+  --border-strong: #345a99;
+  --rule: #1d3869;
 
-  --text: #f8fafc;
-  --text-2: #94a3b8;
-  --text-3: #94a3b8;
-  --text-inverse: #0b1220;
+  --text: #eef4fc;
+  --text-2: #adc2e0;
+  --text-3: #849ec4;
+  --text-inverse: #07142c;
 
-  --action: #60a5fa;
-  --success: #4ade80;
-  --success-bg: #0c2a1a;
-  --warning: #fbbf24;
-  --warning-bg: #3a2a0c;
-  --danger: #f87171;
-  --danger-bg: #3b1216;
-  --info: #38bdf8;
-  --info-bg: #0b2a3f;
+  --action: #5ba3f5;
+  --success: #6fce9f;
+  --success-bg: #103026;
+  --warning: #f5c62d;
+  --warning-bg: #362908;
+  --danger: #f0a4a4;
+  --danger-bg: #3b1c1c;
+  --info: #7bb6f7;
+  --info-bg: #102a4e;
 
-  --primary-ink: #fbbf24;
-  --primary-soft: #3a2e0c;
-  --gold-300: #ffd166;
+  --primary-ink: #8bc0fa;
+  --primary-soft: #132d5e;
+  --accent-ink: #f8d86b;
+  --accent-soft: #362908;
+  --gold-300: #f8d86b;
 
-  --navy-950: #070d18;
-  --navy-900: #0b1220;
+  --navy-950: #040d1e;
+  --navy-900: #061838;
   --navy-800: var(--text);
   --navy-700: var(--text-2);
   --navy-600: var(--border-strong);
@@ -190,12 +199,12 @@
   --navy-100: var(--rule);
   --navy-050: var(--surface-2);
 
-  --gold-700: var(--primary-ink);
-  --gold-600: #ffc233;
-  --gold-500: #ffb300;
-  --gold-100: var(--primary-soft);
+  --gold-700: var(--accent-ink);
+  --gold-600: #f5c62d;
+  --gold-500: var(--accent-500);
+  --gold-100: var(--accent-soft);
 
-  --shadow-sm: 0 0 0 1px rgba(148, 163, 184, 0.08);
-  --shadow-md: 0 1px 0 rgba(148, 163, 184, 0.08);
+  --shadow-sm: 0 0 0 1px rgba(148, 179, 224, 0.08);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
 }
