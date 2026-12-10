@@ -202,7 +202,7 @@ export function WorkspaceScreen({ navigation }: Props) {
                     width={bannerWidth}
                     height={168}
                     viewBox={`0 0 ${bannerWidth} 168`}
-                    style={StyleSheet.absoluteFillObject}
+                    style={StyleSheet.absoluteFill}
                     pointerEvents="none"
                   >
                     <Defs>
@@ -518,7 +518,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: '#0B2D6E',
     },
     bannerBgImage: {
-      ...StyleSheet.absoluteFillObject,
+      position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
       width: '100%',
       height: '100%',
     },
@@ -535,7 +535,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: 999,
     },
     bannerTagText: {
-      fontFamily: fonts.bodyBold,
+      fontFamily: fonts.bodySemiBold,
       fontSize: 11,
       color: '#06245C',
     },
@@ -708,7 +708,7 @@ function createStyles(colors: ThemeColors) {
     },
     quickTitle: {
       marginTop: 4,
-      fontFamily: fonts.bodyBold,
+      fontFamily: fonts.bodySemiBold,
       fontSize: 14,
       color: colors.text,
     },

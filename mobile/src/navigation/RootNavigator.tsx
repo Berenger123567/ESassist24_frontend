@@ -37,6 +37,8 @@ import { AppealScreen } from '../screens/AppealScreen'
 import { NotificationsScreen } from '../screens/NotificationsScreen'
 import { LegalScreen } from '../screens/LegalScreen'
 import { DataRequestScreen } from '../screens/DataRequestScreen'
+import { EvaluatorAssignmentsScreen } from '../screens/EvaluatorAssignmentsScreen'
+import { EvaluationFormScreen } from '../screens/EvaluationFormScreen'
 import type { RootStackParamList } from './types'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -117,6 +119,8 @@ export function RootNavigator() {
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
             <Stack.Screen name="Juridique" component={LegalScreen} />
             <Stack.Screen name="Donnees" component={DataRequestScreen} />
+            <Stack.Screen name="EvaluationsAssignees" component={EvaluatorAssignmentsScreen} />
+            <Stack.Screen name="GrilleEvaluation" component={EvaluationFormScreen} />
           </>
         ) : (
           <>

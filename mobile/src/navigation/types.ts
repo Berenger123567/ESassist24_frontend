@@ -34,4 +34,6 @@ export type RootStackParamList = {
   Notifications: undefined
   Juridique: undefined
   Donnees: undefined
+  EvaluationsAssignees: undefined
+  GrilleEvaluation: { id: string }
 }

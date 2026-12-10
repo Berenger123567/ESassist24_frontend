@@ -128,7 +128,7 @@ export function HomeScreen({ navigation }: Props) {
                 width={slideWidth}
                 height={height}
                 viewBox={`0 0 ${Math.max(1, slideWidth)} ${Math.max(1, height)}`}
-                style={StyleSheet.absoluteFillObject}
+                style={StyleSheet.absoluteFill}
                 pointerEvents="none"
               >
                 <Defs>
@@ -267,7 +267,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'flex-end',
     },
     fullImage: {
-      ...StyleSheet.absoluteFillObject,
+      position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
       width: '100%',
       height: '100%',
     },
@@ -317,7 +317,7 @@ function createStyles(colors: ThemeColors) {
       marginBottom: 4,
     },
     kickerText: {
-      fontFamily: fonts.bodyBold,
+      fontFamily: fonts.bodySemiBold,
       fontSize: 11,
       letterSpacing: 0.4,
       textTransform: 'uppercase',
@@ -378,7 +378,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: '#F5C62D',
     },
     primaryBtnText: {
-      fontFamily: fonts.bodyBold,
+      fontFamily: fonts.bodySemiBold,
       fontSize: 16,
     },
     primaryBtnTextLight: {

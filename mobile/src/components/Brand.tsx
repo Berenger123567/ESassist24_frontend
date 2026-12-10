@@ -1,6 +1,6 @@
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { useThemedStyles } from '../theme/ThemeProvider'
-import { fonts, fontSize, lineHeight, radii, spacing } from '../theme/tokens'
+import { fonts, fontSize, lineHeight, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
 
 interface BrandProps {
