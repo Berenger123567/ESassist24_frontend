@@ -61,20 +61,27 @@ export function EvaluationGridsPage() {
 
   useEffect(() => {
     if (!selectedGrid) return
-    setGridLabel(selectedGrid.label)
-    setGridDescription(selectedGrid.description ?? '')
-    setGridPassScore(selectedGrid.passScore)
-    setGridActive(selectedGrid.active)
-    setCriteria(
-      (selectedGrid.criteria ?? []).map((criterion) => ({
-        code: criterion.code,
-        label: criterion.label,
-        description: criterion.description ?? '',
-        weight: criterion.weight,
-        sortOrder: criterion.sortOrder,
-        active: criterion.active,
-      })),
-    )
+    let active = true
+    void Promise.resolve().then(() => {
+      if (!active) return
+      setGridLabel(selectedGrid.label)
+      setGridDescription(selectedGrid.description ?? '')
+      setGridPassScore(selectedGrid.passScore)
+      setGridActive(selectedGrid.active)
+      setCriteria(
+        (selectedGrid.criteria ?? []).map((criterion) => ({
+          code: criterion.code,
+          label: criterion.label,
+          description: criterion.description ?? '',
+          weight: criterion.weight,
+          sortOrder: criterion.sortOrder,
+          active: criterion.active,
+        })),
+      )
+    })
+    return () => {
+      active = false
+    }
   }, [selectedGrid])
 
   async function handleCreate(event: FormEvent) {

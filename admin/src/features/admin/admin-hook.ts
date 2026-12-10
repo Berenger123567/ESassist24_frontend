@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export interface AsyncDataState<T> {
   data: T | null
@@ -16,12 +16,20 @@ export function useAsyncData<T>(
     error: null,
   })
   const [reloadToken, setReloadToken] = useState(0)
+  const loadRef = useRef(load)
+  useEffect(() => {
+    loadRef.current = load
+  })
+  const depsKey = JSON.stringify(deps)
 
   useEffect(() => {
     let active = true
-    setState((previous) => ({ ...previous, loading: true, error: null }))
 
-    load()
+    Promise.resolve()
+      .then(() => {
+        if (active) setState((previous) => ({ ...previous, loading: true, error: null }))
+        return loadRef.current()
+      })
       .then((value) => {
         if (active) setState({ data: value, loading: false, error: null })
       })
@@ -34,7 +42,7 @@ export function useAsyncData<T>(
     return () => {
       active = false
     }
-  }, [...deps, reloadToken])
+  }, [depsKey, reloadToken])
 
   const reload = useCallback(() => {
     setReloadToken((value) => value + 1)

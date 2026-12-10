@@ -66,4 +66,4 @@ Aucune donnée métier n'est simulée. Les écrans de vérification arrivent à 
 
 ## Avancement
 
-Voir `../SUIVI_PLAN.md`.
+Voir `../docs/SUIVI_PLAN.md`.

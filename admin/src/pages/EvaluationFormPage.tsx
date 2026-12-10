@@ -30,14 +30,21 @@ export function EvaluationFormPage() {
 
   useEffect(() => {
     if (!assignment) return
-    const initialScores: Record<string, string> = {}
-    const initialComments: Record<string, string> = {}
-    for (const result of assignment.results) {
-      initialScores[result.criterionId] = String(result.score)
-      initialComments[result.criterionId] = result.comment ?? ''
+    let active = true
+    void Promise.resolve().then(() => {
+      if (!active) return
+      const initialScores: Record<string, string> = {}
+      const initialComments: Record<string, string> = {}
+      for (const result of assignment.results) {
+        initialScores[result.criterionId] = String(result.score)
+        initialComments[result.criterionId] = result.comment ?? ''
+      }
+      setScores(initialScores)
+      setComments(initialComments)
+    })
+    return () => {
+      active = false
     }
-    setScores(initialScores)
-    setComments(initialComments)
   }, [assignment])
 
   async function handleSave() {

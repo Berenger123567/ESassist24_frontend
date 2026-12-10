@@ -137,7 +137,7 @@ export function AdminLoginPage() {
           </ul>
         </div>
 
-        <p className="auth-aside__foot">ÉLECTRO ASSIST 24H · Console interne · Cotonou</p>
+        <p className="auth-aside__foot">ESAssist · Console interne · Cotonou</p>
       </aside>
 
       <main className="auth-panel">
