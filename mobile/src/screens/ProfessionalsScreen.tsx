@@ -1,10 +1,12 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { Heart, MapPin } from 'lucide-react-native'
+import * as Location from 'expo-location'
+import { Heart, MapPin, Navigation } from 'lucide-react-native'
 import { useCallback, useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { ActionButton } from '../components/ActionButton'
 import { ScreenShell, createCardStyles } from '../components/ScreenShell'
 import { StatusBadge } from '../components/StatusBadge'
+import { COMMUNE_CENTERS } from '../data/communes-benin'
 import {
   listFavoriteProfessionals,
   searchProfessionals,
@@ -12,11 +14,54 @@ import {
   type PublicProfessional,
 } from '../features/marketplace/marketplace-api'
 import { formatDistance } from '../features/marketplace/labels'
+import { getMe } from '../features/session/session-api'
 import { ApiError } from '../lib/api/client'
 import type { RootStackParamList } from '../navigation/types'
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Professionnels'>
+
+interface SearchCenter {
+  lat: number
+  lng: number
+  label: string
+}
+
+const COTONOU_CENTER: SearchCenter = { lat: 6.3703, lng: 2.3912, label: 'Cotonou' }
+
+/**
+ * Centre de recherche : position GPS si l'autorisation est accordée, sinon la
+ * commune du profil, sinon Cotonou en dernier recours. Comme sur le web, les
+ * coordonnées servent uniquement au calcul de distance par le serveur.
+ */
+async function resolveSearchCenter(): Promise<SearchCenter> {
+  try {
+    const permission = await Location.requestForegroundPermissionsAsync()
+    if (permission.status === 'granted') {
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      })
+      return {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        label: 'votre position',
+      }
+    }
+  } catch {
+    // Position indisponible : on tente la commune du profil.
+  }
+
+  try {
+    const me = await getMe()
+    const zone = me.zone
+    const known = zone ? COMMUNE_CENTERS[zone.code] : undefined
+    if (zone && known) return { ...known, label: zone.name }
+  } catch {
+    // Profil indisponible : dernier recours Cotonou.
+  }
+
+  return COTONOU_CENTER
+}
 
 export function ProfessionalsScreen({ navigation }: Props) {
   const { colors } = useTheme()
@@ -26,12 +71,15 @@ export function ProfessionalsScreen({ navigation }: Props) {
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [centerLabel, setCenterLabel] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
     try {
+      const center = await resolveSearchCenter()
+      setCenterLabel(center.label)
       const [found, favs] = await Promise.all([
-        searchProfessionals({ lat: 6.3703, lng: 2.3912, radiusKm: 30 }),
+        searchProfessionals({ lat: center.lat, lng: center.lng, radiusKm: 30 }),
         listFavoriteProfessionals(),
       ])
       setPros(found)
@@ -76,7 +124,23 @@ export function ProfessionalsScreen({ navigation }: Props) {
           fullWidth={false}
           onPress={() => setOnlyFavorites(true)}
         />
+        <ActionButton
+          label="Ma position"
+          tone="secondary"
+          icon={<Navigation size={16} color={colors.ink900} aria-hidden />}
+          fullWidth={false}
+          onPress={() => {
+            setLoading(true)
+            void load()
+          }}
+        />
       </View>
+
+      {centerLabel ? (
+        <Text style={styles.muted}>
+          Recherche dans un rayon de 30 km autour de {centerLabel}.
+        </Text>
+      ) : null}
 
       {visible.length === 0 ? (
         <View style={styles.card}>

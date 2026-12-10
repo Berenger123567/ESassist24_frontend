@@ -15,7 +15,7 @@ export function ServicesSection() {
         </header>
 
         <div className="ld-bento">
-          <Link to="/app/demandes/nouvelle" className="ld-bento__featured">
+          <Link to="/app/pannes/nouvelle" className="ld-bento__featured">
             <div className="ld-bento__featured-top">
               <span className="ld-bento__icon-yellow" aria-hidden="true">
                 <Zap size={24} />
@@ -72,7 +72,7 @@ export function ServicesSection() {
               </div>
             </Link>
 
-            <Link to="/app/demandes/nouvelle" className="ld-bento__card">
+            <Link to="/app/pannes/nouvelle" className="ld-bento__card">
               <span className="ld-bento__icon" aria-hidden="true">
                 <Lightbulb size={20} />
               </span>

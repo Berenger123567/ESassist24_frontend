@@ -4,11 +4,13 @@ import {
   BadgeCheck,
   CheckCircle2,
   Clock3,
+  CreditCard,
   KeyRound,
   MapPin,
   MessageSquare,
   Send,
   ShieldCheck,
+  Star,
   Trash2,
   UserCheck,
 } from 'lucide-react'
@@ -663,6 +665,30 @@ export function MissionDetailPage() {
           </Link>
         ) : null}
       </div>
+
+      {isClient && (mission.status === 'COMPLETED' || mission.status === 'CLOSED') ? (
+        <section className="dossier-card" aria-labelledby="post-mission-title" style={{ marginTop: 16 }}>
+          <h2 id="post-mission-title">Suite de la mission</h2>
+          <p className="dossier-hint">
+            L’intervention est terminée : vous pouvez régler le paiement, laisser un avis ou
+            déclarer un problème couvert par la garantie.
+          </p>
+          <div className="dossier-actions">
+            <Link className="btn btn--primary btn--sm" to={`/app/missions/${mission.id}/paiement`}>
+              <CreditCard size={15} aria-hidden="true" />
+              Paiement
+            </Link>
+            <Link className="btn btn--outline btn--sm" to={`/app/missions/${mission.id}/avis`}>
+              <Star size={15} aria-hidden="true" />
+              Laisser un avis
+            </Link>
+            <Link className="btn btn--outline btn--sm" to={`/app/missions/${mission.id}/garantie`}>
+              <ShieldCheck size={15} aria-hidden="true" />
+              Garantie
+            </Link>
+          </div>
+        </section>
+      ) : null}
     </div>
   )
 }

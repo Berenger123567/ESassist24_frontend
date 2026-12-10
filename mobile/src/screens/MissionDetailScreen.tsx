@@ -1,4 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
+import * as Location from 'expo-location'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Text, View } from 'react-native'
 import { ActionButton } from '../components/ActionButton'
@@ -21,6 +22,7 @@ import {
   listQuotes,
   rejectQuote,
   sendMessage,
+  shareMissionPosition,
   startMission,
   verifyArrivalCode,
   type ChecklistItem,
@@ -137,6 +139,45 @@ export function MissionDetailScreen({ route, navigation }: Props) {
     }, 'Devis envoyé au client.')
   }
 
+  async function handleSharePosition() {
+    const consented = await new Promise<boolean>((resolve) => {
+      Alert.alert(
+        'Partager ma position',
+        'Votre position approximative sera communiquée au client pour le suivi de la mission. Continuer ?',
+        [
+          { text: 'Annuler', style: 'cancel', onPress: () => resolve(false) },
+          { text: 'Partager', onPress: () => resolve(true) },
+        ],
+      )
+    })
+    if (!consented) return
+
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync()
+      if (permission.status !== 'granted') {
+        setError('Autorisation de localisation refusée : la position ne peut pas être partagée.')
+        return
+      }
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      })
+      await shareMissionPosition(id, {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        accuracyMeters: position.coords.accuracy ?? undefined,
+      })
+      setNotice('Position partagée avec le client.')
+      await load()
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : 'La position n’a pas pu être partagée.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function confirmQuoteAccept(quote: Quote) {
     Alert.alert(
       'Accepter le devis',
@@ -243,6 +284,15 @@ export function MissionDetailScreen({ route, navigation }: Props) {
                     await startMission(id)
                   }, 'Intervention démarrée.')
                 }
+              />
+            ) : null}
+
+            {isPro && mission.status !== 'CLOSED' && mission.status !== 'CANCELLED' ? (
+              <ActionButton
+                label="Partager ma position"
+                tone="secondary"
+                loading={busy}
+                onPress={() => void handleSharePosition()}
               />
             ) : null}
           </View>

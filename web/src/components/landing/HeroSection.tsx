@@ -87,7 +87,7 @@ export function HeroSection() {
           </p>
 
           <div className="ld-hero__cta-row">
-            <Link to="/app/demandes/nouvelle" className="ld-hero__cta-primary">
+            <Link to="/app/pannes/nouvelle" className="ld-hero__cta-primary">
               <span>Demander une intervention</span>
               <ArrowRight size={17} aria-hidden="true" />
             </Link>

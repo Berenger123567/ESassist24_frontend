@@ -165,19 +165,43 @@ export function ProfessionalsPage() {
     }
   }
 
-  // Contexte : profil (commune) et spécialités.
+  // Contexte : position navigateur, sinon commune du profil, sinon saisie manuelle.
   useEffect(() => {
     let active = true
 
+    function browserPosition(): Promise<MapPoint | null> {
+      if (!('geolocation' in navigator)) return Promise.resolve(null)
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (position) =>
+            resolve({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+              accuracyMeters: position.coords.accuracy,
+              label: 'votre position',
+            }),
+          () => resolve(null),
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+        )
+      })
+    }
+
+    async function resolveCenter(profile: Awaited<ReturnType<typeof getMe>>) {
+      const gps = await browserPosition()
+      if (gps) return gps
+      const zone = profile.zone
+      const known = zone ? COMMUNE_CENTERS[zone.code] : undefined
+      return zone && known ? { lat: known.lat, lng: known.lng, label: zone.name } : null
+    }
+
     Promise.all([getMe(), listSpecialties()])
-      .then(([profile, list]) => {
+      .then(async ([profile, list]) => {
         if (!active) return
         setSpecialties(list)
 
-        const zone = profile.zone
-        const known = zone ? COMMUNE_CENTERS[zone.code] : undefined
-        if (zone && known) {
-          const point = { lat: known.lat, lng: known.lng, label: zone.name }
+        const point = await resolveCenter(profile)
+        if (!active) return
+        if (point) {
           setCenter(point)
           void runSearch(point, { radiusKm: 10, specialtyCode: '', availableOnly: false })
         } else {
