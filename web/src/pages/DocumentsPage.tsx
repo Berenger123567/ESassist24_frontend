@@ -11,7 +11,7 @@
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
@@ -189,6 +189,10 @@ export function DocumentsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/dossier">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour au dossier
+          </Link>
           <p className="dossier-kicker">Étape 2 · E-04</p>
           <h1>Pièces justificatives</h1>
           <p className="dossier-lead">

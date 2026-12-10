@@ -9,7 +9,7 @@
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { Spinner } from '../components/Spinner'
 import {
@@ -164,6 +164,10 @@ export function ProfilProPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/dossier">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour au dossier
+          </Link>
           <p className="dossier-kicker">Étape 2 · E-03</p>
           <h1>Profil professionnel</h1>
           <p className="dossier-lead">

@@ -120,6 +120,10 @@ export function PaymentIntentPage() {
     <div className="pay-page">
       <div className="pay-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to={`/app/missions/${id}`}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour à la mission
+          </Link>
           <p className="pay-eyebrow">Étape 8 · Paiements</p>
           <h1 className="pay-title">
             <CreditCard size={22} aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -49,6 +49,10 @@ export function AppealPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/pro/tableau-de-bord">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour au tableau de bord
+          </Link>
           <p className="dossier-kicker">Étape 9 · Appel de suspension</p>
           <h1>Contester une suspension</h1>
           <p className="dossier-lead">

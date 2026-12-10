@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   BadgeCheck,
   Briefcase,
   ChevronRight,
@@ -234,6 +235,10 @@ export function ProfessionalsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Étape 5 · C-07 · Annuaire</p>
           <h1>Trouver un professionnel vérifié</h1>
           <p className="dossier-lead">

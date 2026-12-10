@@ -158,6 +158,10 @@ export function RequestDetailPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/pannes">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour aux demandes
+          </Link>
           <p className="dossier-kicker">Étape 5 · C-06</p>
           <h1>{REQUEST_TYPE_LABELS[request.type] ?? request.type}</h1>
           <p className="dossier-lead">

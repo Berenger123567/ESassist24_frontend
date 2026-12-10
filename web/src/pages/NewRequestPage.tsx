@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api/client'
 import { getMe, getDocumentUploadUrl, listZones, uploadDocumentFile } from '../features/session/session-api'
 import type { DocumentContentType, Zone } from '../features/session/session-api'
@@ -203,6 +203,10 @@ export function NewRequestPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/pannes">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour aux demandes
+          </Link>
           <p className="dossier-kicker">Étape 5 · C-04 · Nouvelle demande</p>
           <h1>Déclarer une demande de panne</h1>
           <p className="dossier-lead">

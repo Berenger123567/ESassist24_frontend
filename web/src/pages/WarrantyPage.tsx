@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -116,6 +116,10 @@ export function WarrantyPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to={`/app/missions/${id}`}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour à la mission
+          </Link>
           <p className="dossier-kicker">Étape 9 · Garantie</p>
           <h1>Garantie de la mission</h1>
           <p className="dossier-lead">

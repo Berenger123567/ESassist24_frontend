@@ -360,6 +360,10 @@ export function MissionDetailPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app/missions">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour aux missions
+          </Link>
           <p className="dossier-kicker">Étape 6–7 · C-09 → C-13</p>
           <h1>{title}</h1>
           <p className="dossier-lead">

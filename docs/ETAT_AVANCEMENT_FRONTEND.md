@@ -71,7 +71,7 @@ npx expo export --platform android   # vérif build
 
 **Reste à faire :**
 - [x] ~~Harmoniser le nom d'affichage~~ → **Fait (10/12)** : `ESAssist` partout (Brand, index.html, landing, pages) + logo officiel.
-- [ ] Vérifier/terminer les boutons `Retour` sur les pages principales (ClaimsPage, DossierPage, LedgerPage, MissionsPage, ProDashboardPage, RequestsPage, SubscriptionPage, ProfileSetupPage).
+- [x] ~~Vérifier/terminer les boutons `Retour`~~ → **Fait (10/12)** : lien `btn--quiet` ajouté en tête des 9 pages qui n'en avaient pas (RequestDetail, NewRequest, Professionals, MissionDetail, PaymentIntent, Warranty, Documents, ProfilPro, Appeal). Les pages avec retour bas de page (ClaimDetail, ProfessionalDetail, ReviewPage, PaymentDetail) sont conformes.
 - [ ] Appliquer la charte ESAssist sur les sections landing restantes si besoin (tokens déjà en place).
 - [ ] Brancher et tester chaque écran contre le **vrai backend** dès que les routes existent (aujourd'hui tout est testé sur le mock Prism).
 - [ ] Étapes 11–13 (Doc Projet) : pages boutique/marchand, livreur, portefeuille et frais d'inscription — **à créer quand le contrat OpenAPI sera étendu** (le contrat actuel n'a aucune route merchant/courier).
