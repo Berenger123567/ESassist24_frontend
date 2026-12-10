@@ -50,3 +50,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# Archives locales
+_archives/
