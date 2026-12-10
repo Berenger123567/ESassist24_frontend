@@ -89,7 +89,7 @@ npx expo export --platform android   # vérif build
 - Refonte ESAssist non commitée (~50 fichiers modifiés).
 
 **Reste à faire :**
-- [x] `npx tsc --noEmit` plante (`Maximum call stack size exceeded` sur la pile TS) alors que lint et export passent — à investiguer (probablement un type circulaire dans `schema.d.ts` ou `client.ts`).
+- [x] ~~`npx tsc --noEmit` plante~~ → **Corrigé (10/12)** : 12 erreurs réelles — `absoluteFillObject` → `absoluteFill`/positionnement explicite (RN 0.88), `fonts.bodyBold` → `fonts.bodySemiBold`, écrans évaluateur orphelins enregistrés dans `RootNavigator` + `RootStackParamList`. `tsc` et `oxlint` verts.
 - [x] ~~Committer le travail en cours~~ → voir §6.
 - [x] ~~`mobile/dist-web/`~~ → **supprimé (10/12)**, c'était un build régénérable.
 - [ ] **Décision produit en attente (Lot A)** : le rôle Évaluateur doit être retiré selon `DOC_PROJET_ET_PLAN_DE_TRAVAIL_ES_ASSIST.md`. Les écrans évaluateur (`EvaluatorAssignmentsScreen`, `EvaluationFormScreen`, `features/evaluator/`) devront être supprimés ou mis de côté — ne rien supprimer tant que la décision n'est pas confirmée.
@@ -138,6 +138,6 @@ Le contrat v1.2.0 contient **150 routes** ; le backend expose son propre OpenAPI
 ## 7. Prochaine étape frontend recommandée
 
 1. ~~Commiter la refonte ESAssist~~ → marque **ESAssist** appliquée partout (10/12) ; il reste à committer par lots.
-2. Fermer les boutons `Retour` web et traiter le `tsc` mobile.
+2. ~~Fermer les boutons `Retour` web et traiter le `tsc` mobile~~ → **Fait (10/12)**.
 3. Attendre/consommer l'extension du contrat pour les étapes 11–13, puis construire les écrans marchand, livreur et portefeuille.
 4. En continu : remplacer le mock par le vrai backend au fur et à mesure que les routes arrivent (étapes 8 → 9 → 10).
