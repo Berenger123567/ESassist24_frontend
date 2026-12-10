@@ -103,4 +103,4 @@ src/
 
 ## Avancement
 
-Le suivi détaillé des étapes se trouve dans `../SUIVI_PLAN.md`.
+Le suivi détaillé des étapes se trouve dans `../docs/SUIVI_PLAN.md`.

@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Camera,
   ChevronRight,
@@ -94,6 +95,10 @@ export function RequestsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Étape 5 · C-05 · Suivi</p>
           <h1>Mes demandes de panne</h1>
           <p className="dossier-lead">

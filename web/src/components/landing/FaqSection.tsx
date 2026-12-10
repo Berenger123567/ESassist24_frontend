@@ -2,24 +2,24 @@ import { ChevronDown } from 'lucide-react'
 
 const FAQS = [
   {
-    q: 'Comment ÉLECTRO ASSIST vérifie-t-il les électriciens\u00a0?',
-    a: "Chaque dossier est examiné manuellement par notre équipe avant activation du compte. Nous vérifions les pièces justificatives, les certificats professionnels et l'adresse. Un badge \"Certifié ÉLECTRO ASSIST\" est attribué uniquement après validation.",
+    q: 'Comment ESAssist certifie-t-il les électriciens, boutiques et livreurs\u00a0?',
+    a: "Pour ouvrir un compte professionnel, le candidat contacte le service client ESAssist afin d'obtenir sa certification. L'administrateur vérifie ensuite le dossier, les pièces justificatives et le certificat avant d'activer le compte.",
+  },
+  {
+    q: 'Que voit un client sur la plateforme\u00a0?',
+    a: "Le client recherche uniquement des électriciens disponibles dans sa zone par géolocalisation, exactement comme sur une application VTC. Les boutiques de matériel et les livreurs sont réservés à la chaîne professionnelle.",
   },
   {
     q: "Dois-je payer avant l'intervention\u00a0?",
-    a: "Non. L'électricien vous envoie un devis détaillé avant d'intervenir. Vous acceptez ou refusez librement. Aucun paiement ne vous est demandé avant que vous ayez validé le devis.",
+    a: "Non. L'électricien vous soumet un devis avant de démarrer les travaux. Vous validez ou refusez librement avant toute facturation.",
   },
   {
-    q: 'Que se passe-t-il si je ne suis pas satisfait\u00a0?',
-    a: "Après chaque intervention, vous pouvez laisser un avis authentifié. Notre centre de confiance traite les réclamations. Les électriciens ayant des évaluations négatives répétées peuvent voir leur compte suspendu.",
+    q: 'Comment fonctionnent les achats de matériel et la livraison\u00a0?',
+    a: "L'électricien commande ses équipements auprès des boutiques partenaires référencées. La boutique peut ensuite faire appel à un livreur ESAssist, qui scanne le colis à la prise en charge et à la remise.",
   },
   {
-    q: 'La plateforme est-elle disponible dans toutes les villes du Bénin\u00a0?',
-    a: "Nous démarrons à Cotonou et étendons progressivement notre réseau. Si votre ville n'est pas encore couverte, inscrivez-vous et nous vous notifierons dès l'ouverture dans votre zone.",
-  },
-  {
-    q: 'Comment fonctionne la connexion à la plateforme\u00a0?',
-    a: "Pas de mot de passe. Vous entrez votre numéro béninois (+229) et recevez un code à 6 chiffres par WhatsApp ou SMS. Ce code vous connecte instantanément à votre espace.",
+    q: 'Comment fonctionne la connexion pour un client\u00a0?',
+    a: "Simple et rapide : vous entrez votre numéro béninois (+229) et recevez un code à 6 chiffres par WhatsApp ou SMS. Si vous avez déjà un compte, vous êtes connecté directement.",
   },
 ]
 
@@ -31,7 +31,7 @@ export function FaqSection() {
           <p className="ld-faq__kicker">Questions fréquentes</p>
           <h2 id="faq-title">Vous avez des questions&nbsp;?</h2>
           <p className="ld-faq__lead">
-            Tout ce que vous devez savoir avant de commencer.
+            Tout ce que vous devez savoir avant de commencer sur ESAssist.
           </p>
         </div>
 

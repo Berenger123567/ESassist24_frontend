@@ -34,26 +34,29 @@ export function NotificationCenter() {
   const containerRef = useRef<HTMLDivElement>(null)
   const online = useOnlineStatus()
 
-  async function load(): Promise<void> {
-    setLoading(true)
-    setError(null)
-    try {
-      const page = await listNotifications({ unreadOnly: true, limit: 20 })
-      setItems(page.data)
-      setHasMore(Boolean(page.nextCursor))
-    } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : 'Les notifications n’ont pas pu être chargées.',
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    void load()
+    let active = true
+    listNotifications({ unreadOnly: true, limit: 20 })
+      .then((page) => {
+        if (!active) return
+        setItems(page.data)
+        setHasMore(Boolean(page.nextCursor))
+        setError(null)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setError(
+          cause instanceof ApiError
+            ? cause.message
+            : 'Les notifications n’ont pas pu être chargées.',
+        )
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [online])
 
   useEffect(() => {

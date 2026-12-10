@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Send } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -35,9 +35,11 @@ export function ClaimsPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-
-    listMyClaims({ cursor })
+    void Promise.resolve()
+      .then(() => {
+        if (active) setLoading(true)
+        return listMyClaims({ cursor })
+      })
       .then((page) => {
         if (!active) return
         setClaims(page.data)
@@ -99,6 +101,10 @@ export function ClaimsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Étape 9 · Réclamations</p>
           <h1>Mes réclamations</h1>
           <p className="dossier-lead">

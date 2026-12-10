@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ClipboardList,
@@ -138,6 +139,10 @@ export function ProDashboardPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Espace professionnel · Tableau de bord</p>
           <h1>Mon activité professionnelle</h1>
           <p className="dossier-lead">

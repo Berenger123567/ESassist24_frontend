@@ -17,19 +17,16 @@ import type { PaymentIntent } from '../features/payments/payments-api'
 export function PaymentDetailPage() {
   const { id = '' } = useParams<{ id: string }>()
   const [payment, setPayment] = useState<PaymentIntent | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => Boolean(id))
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!id) {
-      setLoading(false)
       return
     }
 
     let active = true
-    setLoading(true)
-    setError(null)
     getPayment(id)
       .then((data) => {
         if (!active) return

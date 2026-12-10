@@ -26,8 +26,13 @@ const PRO_NAV_LINKS = [
 ]
 
 export function SiteLayout({ children }: { children?: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPath, setMenuPath] = useState<string | null>(null)
   const location = useLocation()
+  const menuOpen = menuPath === location.pathname
+  const setMenuOpen = (open: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof open === 'function' ? open(menuOpen) : open
+    setMenuPath(next ? location.pathname : null)
+  }
   const { session } = useSession()
   const online = useOnlineStatus()
   const navLinks =
@@ -39,19 +44,14 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
     if (!menuOpen) return
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key === 'Escape') setMenuPath(null)
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
 
-  // Ferme le menu mobile à chaque changement de route
-  useEffect(() => {
-    setMenuOpen(false)
-  }, [location.pathname])
-
-  const closeMenu = () => setMenuOpen(false)
+  const closeMenu = () => setMenuPath(null)
 
   function navLinkClass(to: string, exact = false) {
     const isActive = exact
@@ -175,10 +175,10 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
 
         <div className="container site-footer__bar">
           <p className="site-footer__legal">
-            Le badge « Certifié ÉLECTRO ASSIST » atteste d’une évaluation interne réussie : il ne
+            Le badge « Certifié ESAssist » atteste d’une évaluation interne réussie : il ne
             constitue pas un diplôme.
           </p>
-          <span className="site-footer__copy">© 2026 ÉLECTRO ASSIST 24H</span>
+          <span className="site-footer__copy">© 2026 ESAssist</span>
         </div>
       </footer>
     </>

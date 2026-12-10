@@ -42,18 +42,14 @@ export function useConversationSocket(options: {
   }, [onMessage])
 
   useEffect(() => {
-    if (!conversationId) {
-      setStatus('idle')
-      return
-    }
-
-    if (!getAccessToken()) {
-      setStatus('disconnected')
+    if (!conversationId || !getAccessToken()) {
       return
     }
 
     let active = true
-    setStatus('connecting')
+    void Promise.resolve().then(() => {
+      if (active) setStatus('connecting')
+    })
 
     const socket = API_BASE_URL
       ? io(`${API_BASE_URL.replace(/\/$/, '')}/conversations`, {
@@ -107,5 +103,7 @@ export function useConversationSocket(options: {
     }
   }, [conversationId])
 
+  if (!conversationId) return 'idle'
+  if (!getAccessToken()) return 'disconnected'
   return status
 }

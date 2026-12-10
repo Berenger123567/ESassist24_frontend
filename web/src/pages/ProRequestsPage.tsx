@@ -69,7 +69,7 @@ export function ProRequestsPage() {
   }
 
   useEffect(() => {
-    void load()
+    void Promise.resolve().then(() => load())
   }, [])
 
   function updateReason(id: string, value: string) {

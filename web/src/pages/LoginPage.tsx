@@ -2,12 +2,18 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BadgeCheck,
+  Headphones,
   Info,
   KeyRound,
   MessageCircle,
   MessageSquare,
+  QrCode,
   ShieldCheck,
   Smartphone,
+  Store,
+  Truck,
+  Zap,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -18,7 +24,46 @@ import { useSession } from '../features/session/session-context'
 import { requestOtp, verifyOtp } from '../features/session/session-api'
 import type { OtpChannel } from '../features/session/session-api'
 
-type Step = 'phone' | 'code'
+type AuthRole = 'CLIENT' | 'ELECTRICIAN' | 'MERCHANT' | 'COURIER'
+type ClientMode = 'login' | 'register'
+type Step = 'certification' | 'phone' | 'code'
+
+const ROLE_META: {
+  id: AuthRole
+  label: string
+  short: string
+  icon: typeof Zap
+  requiresCertification: boolean
+}[] = [
+  {
+    id: 'CLIENT',
+    label: 'Client',
+    short: 'Trouver un électricien',
+    icon: Zap,
+    requiresCertification: false,
+  },
+  {
+    id: 'ELECTRICIAN',
+    label: 'Électricien',
+    short: 'Interventions & matériel',
+    icon: ShieldCheck,
+    requiresCertification: true,
+  },
+  {
+    id: 'MERCHANT',
+    label: 'Boutique',
+    short: 'Vente de matériel',
+    icon: Store,
+    requiresCertification: true,
+  },
+  {
+    id: 'COURIER',
+    label: 'Livreur',
+    short: 'Livraison & scannage',
+    icon: Truck,
+    requiresCertification: true,
+  },
+]
 
 const CHANNELS: { value: OtpChannel; label: string; icon: typeof MessageCircle }[] = [
   { value: 'WHATSAPP', label: 'WhatsApp', icon: MessageCircle },
@@ -34,7 +79,6 @@ function normalizePhone(raw: string): string {
 }
 
 function isBeninPhone(value: string): boolean {
-  // Bénin : 10 chiffres commençant par 01, précédés de l'indicatif +229.
   return /^\+22901\d{8}$/.test(value)
 }
 
@@ -48,7 +92,15 @@ export function LoginPage() {
   const location = useLocation()
   const { signIn } = useSession()
 
+  const [role, setRole] = useState<AuthRole>('CLIENT')
+  const [clientMode, setClientMode] = useState<ClientMode>('login')
   const [step, setStep] = useState<Step>('phone')
+
+  const [certCode, setCertCode] = useState('')
+  const [shopName, setShopName] = useState('')
+  const [vehicleType, setVehicleType] = useState('Moto')
+  const [supportRequested, setSupportRequested] = useState(false)
+
   const [phone, setPhone] = useState('')
   const [channel, setChannel] = useState<OtpChannel>('WHATSAPP')
   const [code, setCode] = useState('')
@@ -59,6 +111,8 @@ export function LoginPage() {
   const [resendIn, setResendIn] = useState(0)
   const [expiresIn, setExpiresIn] = useState(0)
   const codeInput = useRef<HTMLInputElement>(null)
+
+  const activeRoleMeta = ROLE_META.find((r) => r.id === role) ?? ROLE_META[0]
 
   useEffect(() => {
     if (step !== 'code') return
@@ -75,6 +129,31 @@ export function LoginPage() {
     if (step === 'code') codeInput.current?.focus()
   }, [step])
 
+  function handleSelectRole(nextRole: AuthRole) {
+    setRole(nextRole)
+    setError(null)
+    setNotice(null)
+    setSupportRequested(false)
+    setStep(nextRole === 'CLIENT' ? 'phone' : 'certification')
+  }
+
+  function handleCertificationSubmit(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+
+    if (certCode.trim().length < 4) {
+      setError(
+        'Saisissez le code de certification délivré par le service client ESAssist (ex: ESA-PRO-2026).',
+      )
+      return
+    }
+    if (role === 'MERCHANT' && shopName.trim().length < 2) {
+      setError('Indiquez le nom de votre boutique de matériel électrique.')
+      return
+    }
+    setStep('phone')
+  }
+
   const channelLabel = channel === 'WHATSAPP' ? 'WhatsApp' : 'SMS'
 
   async function sendCode(targetPhone: string) {
@@ -84,7 +163,7 @@ export function LoginPage() {
     setStep('code')
     setCode('')
     setNotice(
-      `Si ce numéro peut être utilisé, un code à 6 chiffres vient d’être envoyé par ${channelLabel}. Il est valable quelques minutes.`,
+      `Si ce numéro peut être utilisé, un code à 6 chiffres vient d’être envoyé par ${channelLabel}.`,
     )
   }
 
@@ -124,6 +203,10 @@ export function LoginPage() {
     setPending(true)
     try {
       const tokens = await verifyOtp(phone, code)
+      localStorage.setItem('ea24.authRole', role)
+      if (certCode.trim()) {
+        localStorage.setItem('ea24.certCode', certCode.trim())
+      }
       signIn(tokens, phone)
 
       const from = (location.state as { from?: string } | null)?.from
@@ -154,25 +237,84 @@ export function LoginPage() {
   }
 
   const expired = step === 'code' && expiresIn === 0
+  const totalSteps = activeRoleMeta.requiresCertification ? 3 : 2
+  const currentStepNum =
+    step === 'certification' ? 1 : step === 'phone' ? (activeRoleMeta.requiresCertification ? 2 : 1) : totalSteps
 
   return (
     <div className="auth-page">
-      <section className="auth-panel" aria-labelledby="login-title">
+      <section className="auth-panel auth-panel--wide" aria-labelledby="login-title">
+        {/* Sélecteur des 4 profils ESAssist */}
+        <div className="role-picker" role="tablist" aria-label="Choisir votre espace">
+          {ROLE_META.map(({ id, label, short, icon: Icon }) => {
+            const active = role === id
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectRole(id)}
+                className={`role-tab ${active ? 'role-tab--active' : ''}`}
+              >
+                <span className="role-tab__icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="role-tab__text">
+                  <strong>{label}</strong>
+                  <small>{short}</small>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
         <div className="auth-panel__meta">
           <span className="auth-step">
-            Étape 1 · {step === 'phone' ? 'C-01' : 'C-02'}
+            Parcours {activeRoleMeta.label} · Étape {currentStepNum}/{totalSteps}
           </span>
-          <span className="auth-progress">Accès client · {step === 'phone' ? '1' : '2'} / 3</span>
+          {role === 'CLIENT' ? (
+            <div className="auth-mode-switch" role="group" aria-label="Mode client">
+              <button
+                type="button"
+                className={`auth-mode-btn ${clientMode === 'login' ? 'is-active' : ''}`}
+                onClick={() => setClientMode('login')}
+              >
+                Se connecter
+              </button>
+              <button
+                type="button"
+                className={`auth-mode-btn ${clientMode === 'register' ? 'is-active' : ''}`}
+                onClick={() => setClientMode('register')}
+              >
+                S’inscrire
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <h1 id="login-title">
-          {step === 'phone' ? 'Se connecter' : 'Vérifier le code'}
+          {step === 'certification'
+            ? `Certification ${activeRoleMeta.label}`
+            : step === 'phone'
+              ? role === 'CLIENT'
+                ? clientMode === 'login'
+                  ? 'Connexion client'
+                  : 'Créer un compte client'
+                : `Numéro ${activeRoleMeta.label}`
+              : 'Vérifier le code'}
         </h1>
 
         <p className="auth-panel__lead">
-          {step === 'phone'
-            ? 'Un code à 6 chiffres confirme votre numéro. Aucun mot de passe n’est demandé au client.'
-            : `Code envoyé au ${phone} par ${channelLabel}. Saisissez les 6 chiffres reçus pour ouvrir votre session.`}
+          {step === 'certification'
+            ? 'Pour ouvrir un compte professionnel sur ESAssist, saisissez la certification délivrée par notre service client. L’administrateur validera votre accès.'
+            : step === 'phone'
+              ? role === 'CLIENT'
+                ? clientMode === 'login'
+                  ? 'Déjà inscrit ? Entrez votre numéro pour recevoir votre code OTP et accéder aux électriciens de votre zone.'
+                  : 'Nouveau client ? Vérifiez votre numéro par code OTP puis complétez votre localisation en 30 secondes.'
+                : 'Confirmez maintenant votre numéro de téléphone professionnel par WhatsApp ou SMS.'
+              : `Code envoyé au ${phone} par ${channelLabel}. Saisissez les 6 chiffres reçus.`}
         </p>
 
         {error ? (
@@ -189,7 +331,92 @@ export function LoginPage() {
           </div>
         ) : null}
 
-        {step === 'phone' ? (
+        {step === 'certification' ? (
+          <form className="auth-form" onSubmit={handleCertificationSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="certCode">Numéro / Code de certification ESAssist</label>
+              <input
+                id="certCode"
+                type="text"
+                placeholder="Ex : ESA-PRO-2026-041"
+                value={certCode}
+                onChange={(e) => setCertCode(e.target.value)}
+                required
+              />
+              <p className="field__hint">
+                Délivré par le service client ESAssist après contrôle de votre dossier.
+              </p>
+            </div>
+
+            {role === 'MERCHANT' ? (
+              <div className="field">
+                <label htmlFor="shopName">Nom de la boutique de matériel électrique</label>
+                <input
+                  id="shopName"
+                  type="text"
+                  placeholder="Ex : Électricité Moderne Akpakpa"
+                  value={shopName}
+                  onChange={(e) => setShopName(e.target.value)}
+                  required
+                />
+              </div>
+            ) : null}
+
+            {role === 'COURIER' ? (
+              <div className="field">
+                <label htmlFor="vehicleType">Moyen de transport & module de scannage</label>
+                <select
+                  id="vehicleType"
+                  value={vehicleType}
+                  onChange={(e) => setVehicleType(e.target.value)}
+                >
+                  <option value="Moto">Moto (scannage QR activé)</option>
+                  <option value="Tricycle">Tricycle (colis volumineux)</option>
+                  <option value="Véhicule">Véhicule utilitaire</option>
+                </select>
+                <p className="field__hint">
+                  <QrCode size={14} aria-hidden="true" /> Le scannage des colis en boutique et chez
+                  l’électricien est inclus dans votre espace livreur.
+                </p>
+              </div>
+            ) : null}
+
+            <div className="cert-support-box">
+              <Headphones size={18} aria-hidden="true" />
+              <div>
+                <strong>Pas encore de certification ?</strong>
+                <p>
+                  Contactez le service client ESAssist pour passer la vérification et recevoir votre
+                  code d’inscription.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => setSupportRequested(true)}
+              >
+                {supportRequested ? 'Demande notée' : 'Contacter le service client'}
+              </button>
+            </div>
+
+            {supportRequested ? (
+              <div className="auth-alert auth-alert--info" role="status">
+                <BadgeCheck size={18} aria-hidden="true" />
+                <span>
+                  Service client ESAssist (Cotonou) : joignez le support au +229 01 97 00 00 00 ou
+                  sur WhatsApp pour recevoir votre certification sous 24h.
+                </span>
+              </div>
+            ) : null}
+
+            <div className="auth-actions">
+              <button className="btn btn--primary" type="submit">
+                <span>Continuer vers le téléphone</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        ) : step === 'phone' ? (
           <form className="auth-form" onSubmit={handlePhoneSubmit} noValidate>
             <div className="field">
               <label htmlFor="phone">Numéro de téléphone</label>
@@ -225,8 +452,7 @@ export function LoginPage() {
                 </p>
               ) : null}
               <p className="field__hint" id="phone-help">
-                10 chiffres commençant par 01, indicatif +229 inclus. Le numéro complet
-                n’apparaît jamais dans les journaux.
+                10 chiffres commençant par 01, indicatif +229 inclus.
               </p>
             </div>
 
@@ -252,10 +478,6 @@ export function LoginPage() {
                   </label>
                 ))}
               </div>
-              <p className="field__hint">
-                WhatsApp est proposé par défaut. Le SMS reste disponible si WhatsApp n’est pas
-                installé sur le téléphone.
-              </p>
             </fieldset>
 
             <div className="auth-actions">
@@ -263,6 +485,16 @@ export function LoginPage() {
                 {pending ? <Spinner /> : <Smartphone size={17} aria-hidden="true" />}
                 {pending ? 'Envoi en cours…' : 'Recevoir le code'}
               </button>
+              {activeRoleMeta.requiresCertification ? (
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  onClick={() => setStep('certification')}
+                >
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  Modifier la certification
+                </button>
+              ) : null}
             </div>
           </form>
         ) : (
@@ -329,26 +561,9 @@ export function LoginPage() {
 
         <div className="auth-divider" />
 
-        <ul className="auth-facts">
-          <li>
-            <ShieldCheck size={16} aria-hidden="true" />
-            Session courte, renouvellement par cookie httpOnly à rotation.
-          </li>
-          <li>
-            <KeyRound size={16} aria-hidden="true" />
-            Trois tentatives par code, sans révéler si un compte existe.
-          </li>
-        </ul>
-
-        <p className="auth-note">
-          Décision produit : SMS et WhatsApp sont disponibles, WhatsApp par défaut. Le numéro
-          béninois comporte 10 chiffres commençant par 01, précédés de l’indicatif +229. Le
-          formulaire transmet le canal choisi au serveur et n’invente aucune règle.
-        </p>
-
         <button className="btn btn--quiet" type="button" onClick={() => navigate('/')}>
+          <ArrowLeft size={16} aria-hidden="true" />
           Retour à l’accueil
-          <ArrowRight size={16} aria-hidden="true" />
         </button>
       </section>
     </div>

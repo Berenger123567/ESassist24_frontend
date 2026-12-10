@@ -39,7 +39,6 @@ export function WarrantyPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
 
     getMissionWarranty(id)
       .then((data) => {

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import './styles/missions.css'
 import './styles/payments.css'
@@ -5,37 +6,48 @@ import './styles/trust.css'
 import './styles/compliance.css'
 import { AuthLayout } from './components/AuthLayout'
 import { SiteLayout } from './components/SiteLayout'
+import { Spinner } from './components/Spinner'
 import { RequireAuth } from './features/session/RequireAuth'
 import { RequireRoles } from './features/session/RequireRoles'
-import { AppealPage } from './pages/AppealPage'
-import { AppHomePage } from './pages/AppHomePage'
-import { ClaimDetailPage } from './pages/ClaimDetailPage'
-import { ClaimsPage } from './pages/ClaimsPage'
-import { DataRequestPage } from './pages/DataRequestPage'
-import { DossierPage } from './pages/DossierPage'
-import { DocumentsPage } from './pages/DocumentsPage'
-import { LedgerPage } from './pages/LedgerPage'
-import { LegalPage } from './pages/LegalPage'
-import { NotificationsPage } from './pages/NotificationsPage'
-import { PaymentDetailPage } from './pages/PaymentDetailPage'
-import { PaymentIntentPage } from './pages/PaymentIntentPage'
-import { ProfilProPage } from './pages/ProfilProPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
-import { MissionDetailPage } from './pages/MissionDetailPage'
-import { MissionsPage } from './pages/MissionsPage'
-import { NewRequestPage } from './pages/NewRequestPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { ProfessionalDetailPage } from './pages/ProfessionalDetailPage'
-import { ProfessionalsPage } from './pages/ProfessionalsPage'
-import { ProDashboardPage } from './pages/ProDashboardPage'
-import { ProRequestsPage } from './pages/ProRequestsPage'
-import { ProfileSetupPage } from './pages/ProfileSetupPage'
-import { RequestDetailPage } from './pages/RequestDetailPage'
-import { RequestsPage } from './pages/RequestsPage'
-import { ReviewPage } from './pages/ReviewPage'
-import { SubscriptionPage } from './pages/SubscriptionPage'
-import { WarrantyPage } from './pages/WarrantyPage'
+
+const AppealPage = lazy(() => import('./pages/AppealPage').then((m) => ({ default: m.AppealPage })))
+const AppHomePage = lazy(() => import('./pages/AppHomePage').then((m) => ({ default: m.AppHomePage })))
+const ClaimDetailPage = lazy(() => import('./pages/ClaimDetailPage').then((m) => ({ default: m.ClaimDetailPage })))
+const ClaimsPage = lazy(() => import('./pages/ClaimsPage').then((m) => ({ default: m.ClaimsPage })))
+const DataRequestPage = lazy(() => import('./pages/DataRequestPage').then((m) => ({ default: m.DataRequestPage })))
+const DossierPage = lazy(() => import('./pages/DossierPage').then((m) => ({ default: m.DossierPage })))
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })))
+const LedgerPage = lazy(() => import('./pages/LedgerPage').then((m) => ({ default: m.LedgerPage })))
+const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })))
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })))
+const PaymentDetailPage = lazy(() => import('./pages/PaymentDetailPage').then((m) => ({ default: m.PaymentDetailPage })))
+const PaymentIntentPage = lazy(() => import('./pages/PaymentIntentPage').then((m) => ({ default: m.PaymentIntentPage })))
+const ProfilProPage = lazy(() => import('./pages/ProfilProPage').then((m) => ({ default: m.ProfilProPage })))
+const MissionDetailPage = lazy(() => import('./pages/MissionDetailPage').then((m) => ({ default: m.MissionDetailPage })))
+const MissionsPage = lazy(() => import('./pages/MissionsPage').then((m) => ({ default: m.MissionsPage })))
+const NewRequestPage = lazy(() => import('./pages/NewRequestPage').then((m) => ({ default: m.NewRequestPage })))
+const ProfessionalDetailPage = lazy(() => import('./pages/ProfessionalDetailPage').then((m) => ({ default: m.ProfessionalDetailPage })))
+const ProfessionalsPage = lazy(() => import('./pages/ProfessionalsPage').then((m) => ({ default: m.ProfessionalsPage })))
+const ProDashboardPage = lazy(() => import('./pages/ProDashboardPage').then((m) => ({ default: m.ProDashboardPage })))
+const ProRequestsPage = lazy(() => import('./pages/ProRequestsPage').then((m) => ({ default: m.ProRequestsPage })))
+const ProfileSetupPage = lazy(() => import('./pages/ProfileSetupPage').then((m) => ({ default: m.ProfileSetupPage })))
+const RequestDetailPage = lazy(() => import('./pages/RequestDetailPage').then((m) => ({ default: m.RequestDetailPage })))
+const RequestsPage = lazy(() => import('./pages/RequestsPage').then((m) => ({ default: m.RequestsPage })))
+const ReviewPage = lazy(() => import('./pages/ReviewPage').then((m) => ({ default: m.ReviewPage })))
+const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage').then((m) => ({ default: m.SubscriptionPage })))
+const WarrantyPage = lazy(() => import('./pages/WarrantyPage').then((m) => ({ default: m.WarrantyPage })))
+
+function RouteFallback() {
+  return (
+    <div className="route-fallback" role="status" aria-live="polite">
+      <Spinner />
+      <span>Chargement de la page…</span>
+    </div>
+  )
+}
 
 /**
  * Navigation de l'étape 1.
@@ -47,7 +59,8 @@ import { WarrantyPage } from './pages/WarrantyPage'
  */
 export function App() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
       <Route path="/" element={<HomePage />} />
       <Route element={<AuthLayout />}>
         <Route path="/connexion" element={<LoginPage />} />
@@ -264,5 +277,6 @@ export function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
+    </Suspense>
   )
 }

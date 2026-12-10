@@ -24,7 +24,7 @@ export function PaymentIntentPage() {
   const { id = '' } = useParams<{ id: string }>()
   const [intent, setIntent] = useState<PaymentIntent | null>(null)
   const [confirmation, setConfirmation] = useState<PaymentConfirmation | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => Boolean(id))
   const [error, setError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -33,7 +33,6 @@ export function PaymentIntentPage() {
 
   useEffect(() => {
     if (!id) {
-      setLoading(false)
       return
     }
 
@@ -45,8 +44,6 @@ export function PaymentIntentPage() {
       callRef.current = { key, promise }
     }
 
-    setLoading(true)
-    setError(null)
     promise
       .then((data) => {
         if (!active) return

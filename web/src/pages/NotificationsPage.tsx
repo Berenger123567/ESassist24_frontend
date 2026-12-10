@@ -33,26 +33,35 @@ export function NotificationsPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const online = useOnlineStatus()
 
-  async function load(): Promise<void> {
-    setLoading(true)
-    setError(null)
-    try {
-      const page = await listNotifications({ unreadOnly, limit: 20 })
-      setItems(page.data)
-      setCursor(page.nextCursor ?? null)
-    } catch (cause) {
-      setError(
-        cause instanceof ApiError
-          ? cause.message
-          : 'La liste des notifications n’a pas pu être chargée.',
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
-    void load()
+    let active = true
+    void Promise.resolve()
+      .then(() => {
+        if (active) {
+          setLoading(true)
+          setError(null)
+        }
+        return listNotifications({ unreadOnly, limit: 20 })
+      })
+      .then((page) => {
+        if (!active) return
+        setItems(page.data)
+        setCursor(page.nextCursor ?? null)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setError(
+          cause instanceof ApiError
+            ? cause.message
+            : 'La liste des notifications n’a pas pu être chargée.',
+        )
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [unreadOnly, reloadKey])
 
   function handleReload(): void {

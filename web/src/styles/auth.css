@@ -633,3 +633,124 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
+
+
+/* ==========================================================================
+   Plan 3 ESAssist — Sélecteur des 4 profils & certification
+   ========================================================================== */
+
+.role-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: var(--space-5);
+}
+
+.role-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.role-tab:hover {
+  border-color: var(--primary-500);
+}
+
+.role-tab--active {
+  border-color: var(--primary-500);
+  background: var(--primary-100);
+}
+
+.role-tab__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--primary-500);
+}
+
+.role-tab--active .role-tab__icon {
+  background: var(--primary-500);
+  color: #ffffff;
+}
+
+.role-tab__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.role-tab__text strong {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.role-tab__text small {
+  font-size: 0.7rem;
+  color: var(--text-2);
+  line-height: 1.25;
+}
+
+.auth-mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.auth-mode-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-mode-btn.is-active {
+  background: var(--surface);
+  color: var(--primary-500);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.cert-support-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+}
+
+.cert-support-box p {
+  margin: 2px 0 0;
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .role-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cert-support-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

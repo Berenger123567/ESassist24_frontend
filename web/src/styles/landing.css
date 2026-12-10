@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ÉLECTRO ASSIST 24H — Landing page (Mission.txt)
+   ESAssist — Landing page (Mission.txt)
    Design system propre à la landing : Roboto, palette bleu nuit / jaune.
    Isolé dans landing.css pour ne pas polluer le design system existant.
    ========================================================================== */
@@ -306,12 +306,66 @@
 }
 
 .ld-hero__desc {
-  margin-top: 20px;
+  margin-top: 16px;
   max-width: 42ch;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.65;
+}
+
+.ld-hero__live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F8FAFC;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ld-hero__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ld-accent-yellow);
+  animation: ldPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ldPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.ld-hero__cta-row {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ld-hero__cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--ld-accent-yellow);
+  color: var(--ld-primary-dark);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.ld-hero__cta-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
 }
 
 /* Photo électricien : occupe ~64% de la largeur à droite */
@@ -332,6 +386,89 @@
   height: 100%;
   object-fit: cover;
   object-position: center top;
+}
+
+.ld-hero__photo--slide {
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 700ms ease, transform 4200ms ease;
+}
+
+.ld-hero__photo--slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ld-hero__media-hud {
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(6, 36, 92, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ld-hero__media-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ld-accent-yellow);
+  color: var(--ld-primary-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ld-hero__media-label {
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ld-hero__media-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+}
+
+.ld-hero__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ld-hero__dot {
+  width: 8px;
+  height: 6px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.ld-hero__dot.is-active {
+  width: 22px;
+  background: var(--ld-accent-yellow);
+}
+
+.ld-hero__play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ld-accent-yellow);
+  cursor: pointer;
 }
 
 /* Dégradé de fusion photo → fond bleu nuit */
@@ -1110,4 +1247,272 @@
   line-height: 1.7;
   margin: 0;
   max-width: 68ch;
+}
+
+
+/* ==========================================================================
+   Plan 1 ESAssist — 4 Profils avec photos, Bento Services & Footer
+   ========================================================================== */
+
+.ld-profiles__cards--four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ld-profile-card--photo {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ld-white);
+  border: 1px solid rgba(6, 36, 92, 0.1);
+  box-shadow: 0 6px 24px rgba(6, 36, 92, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ld-profile-card--photo:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(6, 36, 92, 0.12);
+}
+
+.ld-profile-card__media {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: var(--ld-primary-dark);
+}
+
+.ld-profile-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.ld-profile-card__badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(6, 36, 92, 0.85);
+  color: var(--ld-accent-yellow);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ld-profile-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+  gap: 8px;
+}
+
+.ld-profile-card__body .ld-profile-card__role {
+  color: var(--ld-primary-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.ld-profile-card__body h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+}
+
+.ld-profile-card__body p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgba(16, 31, 57, 0.72);
+  flex: 1;
+}
+
+.ld-profile-card__body .ld-profile-card__cta {
+  margin-top: 10px;
+}
+
+/* Bento Services */
+.ld-bento {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 18px;
+}
+
+.ld-bento__featured {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--ld-primary-dark);
+  color: var(--ld-white);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ld-bento__featured:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(6, 36, 92, 0.2);
+}
+
+.ld-bento__featured-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ld-bento__icon-yellow {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--ld-accent-yellow);
+  color: var(--ld-primary-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-bento__tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ld-accent-yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ld-bento__title {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ld-white);
+}
+
+.ld-bento__desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.ld-bento__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ld-accent-yellow);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.ld-bento__col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ld-bento__card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--ld-bg);
+  border: 1px solid rgba(6, 69, 191, 0.1);
+  text-decoration: none;
+  color: var(--ld-text-dark);
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.ld-bento__card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(6, 69, 191, 0.28);
+  background: #E4EEFC;
+}
+
+.ld-bento__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--ld-white);
+  color: var(--ld-primary-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ld-bento__card-title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ld-primary-dark);
+}
+
+.ld-bento__card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(16, 31, 57, 0.72);
+}
+
+/* Footer ESAssist */
+.ld-footer {
+  background: var(--ld-primary-dark);
+  color: var(--ld-white);
+}
+
+.ld-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 32px 24px;
+  background: var(--ld-primary-dark);
+}
+
+.ld-footer__brand {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--ld-accent-yellow);
+}
+
+.ld-footer__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 1040px) {
+  .ld-profiles__cards--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ld-bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ld-profiles__cards--four {
+    grid-template-columns: 1fr;
+  }
+  .ld-bento__col {
+    grid-template-columns: 1fr;
+  }
 }

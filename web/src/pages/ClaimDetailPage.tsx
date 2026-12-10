@@ -58,9 +58,11 @@ export function ClaimDetailPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-
-    getClaim(id)
+    void Promise.resolve()
+      .then(() => {
+        if (active) setLoading(true)
+        return getClaim(id)
+      })
       .then((data) => {
         if (!active) return
         setClaim(data)

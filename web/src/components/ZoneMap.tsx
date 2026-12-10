@@ -50,6 +50,7 @@ export function ZoneMap({
   const circleRef = useRef<L.Circle | null>(null)
   const changeRef = useRef(onPointChange)
   const readOnlyRef = useRef(readOnly)
+  const initialCenterRef = useRef(center)
 
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
@@ -65,10 +66,11 @@ export function ZoneMap({
     const container = containerRef.current
     if (!container || mapRef.current) return
 
-    const initial = center ?? { lat: 9.5, lng: 2.2 }
+    const initialCenter = initialCenterRef.current
+    const initial = initialCenter ?? { lat: 9.5, lng: 2.2 }
     const map = L.map(container, { scrollWheelZoom: false }).setView(
       [initial.lat, initial.lng],
-      center ? 11 : 6,
+      initialCenter ? 11 : 6,
     )
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; contributeurs OpenStreetMap',
@@ -128,9 +130,16 @@ export function ZoneMap({
   }, [center, center?.lat, center?.lng, center?.accuracyMeters, radiusKm])
 
   useEffect(() => {
-    setLatitude(center ? roundCoordinate(center.lat).toFixed(PRECISION_DIGITS) : '')
-    setLongitude(center ? roundCoordinate(center.lng).toFixed(PRECISION_DIGITS) : '')
-  }, [center?.lat, center?.lng])
+    let active = true
+    void Promise.resolve().then(() => {
+      if (!active) return
+      setLatitude(center ? roundCoordinate(center.lat).toFixed(PRECISION_DIGITS) : '')
+      setLongitude(center ? roundCoordinate(center.lng).toFixed(PRECISION_DIGITS) : '')
+    })
+    return () => {
+      active = false
+    }
+  }, [center])
 
   function locate() {
     setNotice(null)

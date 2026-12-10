@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   ChevronRight,
   ClipboardCheck,
@@ -109,6 +110,10 @@ export function MissionsPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Étape 6 · C-09</p>
           <h1>Mes missions</h1>
           <p className="dossier-lead">

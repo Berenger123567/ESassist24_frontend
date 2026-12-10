@@ -1,4 +1,5 @@
 ﻿import {
+  ArrowLeft,
   BadgeCheck,
   CheckCircle2,
   ChevronRight,
@@ -65,6 +66,10 @@ export function DossierPage() {
     <div className="dossier-page">
       <div className="dossier-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="dossier-kicker">Étape 2 · E-02</p>
           <h1>Mon dossier professionnel</h1>
           <p className="dossier-lead">

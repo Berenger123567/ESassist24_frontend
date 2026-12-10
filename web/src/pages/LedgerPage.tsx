@@ -1,5 +1,6 @@
-import { Info, RotateCw } from 'lucide-react'
+import { ArrowLeft, Info, RotateCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
 import {
@@ -29,11 +30,15 @@ export function LedgerPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setError(null)
-    setMoreError(null)
-
-    Promise.all([getMyLedgerAccounts(), getMyLedgerEntries({ limit: PAGE_SIZE })])
+    void Promise.resolve()
+      .then(() => {
+        if (active) {
+          setLoading(true)
+          setError(null)
+          setMoreError(null)
+        }
+        return Promise.all([getMyLedgerAccounts(), getMyLedgerEntries({ limit: PAGE_SIZE })])
+      })
       .then(([accountData, entryPage]) => {
         if (!active) return
         setAccounts(accountData)
@@ -93,6 +98,10 @@ export function LedgerPage() {
     <div className="pay-page">
       <div className="pay-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="pay-eyebrow">Espace professionnel · Étape 8</p>
           <h1 className="pay-title">Grand livre</h1>
           <p className="pay-lead">

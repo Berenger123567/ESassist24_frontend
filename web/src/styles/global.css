@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ÉLECTRO ASSIST 24H — socle web
+   ESAssist — socle web
    Feuille de base : structure, typographie, composants d'interface.
    Aucune règle métier ici.
    ========================================================================== */
@@ -2027,5 +2027,73 @@ textarea {
 
   .dossier-head {
     flex-direction: column;
+  }
+}
+
+/* ---------- Fluidité, transitions et micro-interactions ---------- */
+
+@keyframes ea-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#contenu > * {
+  animation: ea-route-enter 220ms var(--ease-out) both;
+}
+
+.route-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 40vh;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.btn {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.dossier-card {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .dossier-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--primary-700) 28%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  #contenu > * {
+    animation: none;
+  }
+
+  .btn,
+  .dossier-card {
+    transition: none;
   }
 }

@@ -35,10 +35,14 @@ export function LegalPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setError(null)
-
-    getLatestLegalDocument(type)
+    void Promise.resolve()
+      .then(() => {
+        if (active) {
+          setLoading(true)
+          setError(null)
+        }
+        return getLatestLegalDocument(type)
+      })
       .then((data) => {
         if (active) setDocument(data)
       })

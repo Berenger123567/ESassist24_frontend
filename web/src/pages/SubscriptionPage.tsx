@@ -1,6 +1,7 @@
-import { AlertCircle, CheckCircle2, Info, RotateCw } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Info, RotateCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { DataError } from '../components/DataError'
 import { Spinner } from '../components/Spinner'
 import {
@@ -45,11 +46,15 @@ export function SubscriptionPage() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setError(null)
-    setMoreError(null)
-
-    listMySubscriptions({ limit: PAGE_SIZE })
+    void Promise.resolve()
+      .then(() => {
+        if (active) {
+          setLoading(true)
+          setError(null)
+          setMoreError(null)
+        }
+        return listMySubscriptions({ limit: PAGE_SIZE })
+      })
       .then((page) => {
         if (!active) return
         setSubscriptions(page.data ?? [])
@@ -136,6 +141,10 @@ export function SubscriptionPage() {
     <div className="pay-page">
       <div className="pay-head">
         <div>
+          <Link className="btn btn--quiet btn--sm" to="/app">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour
+          </Link>
           <p className="pay-eyebrow">Espace professionnel · Étape 8</p>
           <h1 className="pay-title">Abonnements</h1>
           <p className="pay-lead">
