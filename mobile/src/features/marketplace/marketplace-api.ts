@@ -16,6 +16,10 @@ export type Proposal = components['schemas']['ProposalResponseDto']
 export type PublicProfessional = components['schemas']['PublicProfessionalProfileDto']
 export type Favorite = components['schemas']['FavoriteResponseDto']
 export type Mission = components['schemas']['MissionResponseDto']
+export type Availability = components['schemas']['AvailabilityResponseDto']
+export type AvailabilityStatus = components['schemas']['UpdateAvailabilityDto']['status']
+export type RequestStatus = components['schemas']['RequestStatusResponseDto']
+export type Reputation = components['schemas']['ReputationResponseDto']
 
 type SearchQuery = NonNullable<
   paths['/api/v1/professionals/search']['get']['parameters']['query']
@@ -123,4 +127,50 @@ export async function removeFavorite(id: string): Promise<void> {
   await api.DELETE('/api/v1/professionals/{id}/favorite', {
     params: { path: { id } },
   })
+}
+
+// ─── Espace Pro (E-05 → E-06) ─────────────────────────────────────────────
+
+export async function listProRequests(cursor?: string): Promise<ServiceRequestPage> {
+  const { data } = await api.GET('/api/v1/pro/requests', {
+    params: { query: { limit: PAGE_LIMIT, cursor } },
+  })
+  return {
+    data: data?.data ?? [],
+    nextCursor: data?.nextCursor ?? null,
+  }
+}
+
+export async function acceptProRequest(requestId: string): Promise<Mission> {
+  const { data } = await api.POST('/api/v1/pro/requests/{id}/accept', {
+    params: { path: { id: requestId } },
+  })
+  return data ?? emptyResponse()
+}
+
+export async function declineProRequest(
+  requestId: string,
+  reason: string,
+): Promise<RequestStatus> {
+  const { data } = await api.POST('/api/v1/pro/requests/{id}/decline', {
+    params: { path: { id: requestId } },
+    body: { reason },
+  })
+  return data ?? emptyResponse()
+}
+
+export async function updateAvailability(input: {
+  status: AvailabilityStatus
+  availableFrom?: string | null
+  availableUntil?: string | null
+}): Promise<Availability> {
+  const { data } = await api.PATCH('/api/v1/pro/availability', { body: input })
+  return data ?? emptyResponse()
+}
+
+export async function getProfessionalReputation(id: string): Promise<Reputation> {
+  const { data } = await api.GET('/api/v1/professionals/{id}/reputation', {
+    params: { path: { id } },
+  })
+  return data ?? emptyResponse()
 }

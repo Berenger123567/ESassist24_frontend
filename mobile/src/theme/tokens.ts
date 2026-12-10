@@ -1,7 +1,7 @@
 /**
- * Design tokens — ÉLECTRO ASSIST 24H (mobile)
+ * Design tokens — ESAssist (mobile)
  *
- * Palette unifiée (Mission.txt) :
+ * Palette unifiée (docs/_archives/Mission.txt) :
  * Bleu nuit #06245C, bleu royal #0645BF, bleu clair #2478D9, jaune or #F5C62D,
  * fond #EDF4FC, texte #101F39. Mode clair et mode sombre.
  */

@@ -40,8 +40,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
-    "api:generate": "openapi-typescript ../backend/docs/openapi.json -o src/lib/api/schema.d.ts",
-    "mock": "npm --prefix ../backend run mock"
+    "api:generate": "openapi-typescript ../contracts/openapi/openapi.json -o src/lib/api/schema.d.ts",
+    "mock": "prism mock ../contracts/openapi/openapi.json -p 4010"
   },
   "private": true
 }

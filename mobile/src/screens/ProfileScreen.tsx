@@ -18,7 +18,6 @@ import { ActionButton } from '../components/ActionButton'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
 import { FormField } from '../components/FormField'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
 import { listZones, updateProfile } from '../features/session/session-api'
@@ -175,7 +174,6 @@ export function ProfileScreen({ navigation }: Props) {
         <Brand compact />
         <View style={styles.headerRight}>
           <Text style={styles.step}>Étape 1 · C-03</Text>
-          <ThemeButton />
         </View>
       </View>
 

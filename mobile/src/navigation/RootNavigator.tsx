@@ -17,6 +17,26 @@ import { WorkspaceScreen } from '../screens/WorkspaceScreen'
 import { DossierScreen } from '../screens/DossierScreen'
 import { ProfilProScreen } from '../screens/ProfilProScreen'
 import { DocumentsScreen } from '../screens/DocumentsScreen'
+import { RequestsScreen } from '../screens/RequestsScreen'
+import { NewRequestScreen } from '../screens/NewRequestScreen'
+import { RequestDetailScreen } from '../screens/RequestDetailScreen'
+import { ProfessionalsScreen } from '../screens/ProfessionalsScreen'
+import { ProfessionalDetailScreen } from '../screens/ProfessionalDetailScreen'
+import { ProDashboardScreen } from '../screens/ProDashboardScreen'
+import { ProRequestsScreen } from '../screens/ProRequestsScreen'
+import { MissionsScreen } from '../screens/MissionsScreen'
+import { MissionDetailScreen } from '../screens/MissionDetailScreen'
+import { PaymentIntentScreen } from '../screens/PaymentIntentScreen'
+import { PaymentDetailScreen } from '../screens/PaymentDetailScreen'
+import { LedgerScreen } from '../screens/LedgerScreen'
+import { SubscriptionScreen } from '../screens/SubscriptionScreen'
+import { ReviewScreen } from '../screens/ReviewScreen'
+import { ClaimsScreen } from '../screens/ClaimsScreen'
+import { WarrantyScreen } from '../screens/WarrantyScreen'
+import { AppealScreen } from '../screens/AppealScreen'
+import { NotificationsScreen } from '../screens/NotificationsScreen'
+import { LegalScreen } from '../screens/LegalScreen'
+import { DataRequestScreen } from '../screens/DataRequestScreen'
 import type { RootStackParamList } from './types'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
@@ -77,6 +97,26 @@ export function RootNavigator() {
             <Stack.Screen name="Dossier" component={DossierScreen} />
             <Stack.Screen name="ProfilPro" component={ProfilProScreen} />
             <Stack.Screen name="Documents" component={DocumentsScreen} />
+            <Stack.Screen name="Demandes" component={RequestsScreen} />
+            <Stack.Screen name="NouvelleDemande" component={NewRequestScreen} />
+            <Stack.Screen name="DetailDemande" component={RequestDetailScreen} />
+            <Stack.Screen name="Professionnels" component={ProfessionalsScreen} />
+            <Stack.Screen name="FicheProfessionnel" component={ProfessionalDetailScreen} />
+            <Stack.Screen name="TableauDeBordPro" component={ProDashboardScreen} />
+            <Stack.Screen name="DemandesPro" component={ProRequestsScreen} />
+            <Stack.Screen name="Missions" component={MissionsScreen} />
+            <Stack.Screen name="DetailMission" component={MissionDetailScreen} />
+            <Stack.Screen name="PaiementMission" component={PaymentIntentScreen} />
+            <Stack.Screen name="DetailPaiement" component={PaymentDetailScreen} />
+            <Stack.Screen name="Comptabilite" component={LedgerScreen} />
+            <Stack.Screen name="Abonnements" component={SubscriptionScreen} />
+            <Stack.Screen name="AvisMission" component={ReviewScreen} />
+            <Stack.Screen name="Reclamations" component={ClaimsScreen} />
+            <Stack.Screen name="GarantieMission" component={WarrantyScreen} />
+            <Stack.Screen name="Recours" component={AppealScreen} />
+            <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="Juridique" component={LegalScreen} />
+            <Stack.Screen name="Donnees" component={DataRequestScreen} />
           </>
         ) : (
           <>

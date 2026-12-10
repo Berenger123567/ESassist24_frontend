@@ -17,7 +17,6 @@ import { StatusBar } from 'expo-status-bar'
 import { ActionButton } from '../components/ActionButton'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import { useSession } from '../features/session/session-context'
 import { requestOtp, verifyOtp } from '../features/session/session-api'
@@ -122,7 +121,6 @@ export function CodeScreen({ navigation, route }: Props) {
 
         <View style={styles.headerRight}>
           <Brand compact />
-          <ThemeButton />
         </View>
       </View>
 

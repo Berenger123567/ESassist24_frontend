@@ -49,7 +49,7 @@ export function StatusBadge({ label, tone = 'muted' }: StatusBadgeProps) {
   )
 }
 
-function createStyles(colors: ThemeColors) {
+function createStyles(_colors: ThemeColors) {
   return StyleSheet.create({
     root: {
       alignSelf: 'flex-start',

@@ -1,5 +1,4 @@
-import { Zap } from 'lucide-react-native'
-import { StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, View } from 'react-native'
 import { useThemedStyles } from '../theme/ThemeProvider'
 import { fonts, fontSize, lineHeight, radii, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
@@ -15,14 +14,22 @@ export function Brand({ tone = 'dark', compact = false }: BrandProps) {
 
   return (
     <View style={styles.root} accessibilityRole="header">
-      <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no">
-        <Zap size={compact ? 18 : 20} color="#F5C62D" strokeWidth={2.4} />
+      <View
+        style={[styles.mark, compact ? styles.markCompact : null]}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
+        <Image
+          source={require('../../assets/esassist-logo.jpg')}
+          style={styles.logoImage}
+          resizeMode="cover"
+        />
       </View>
       <View>
-        <Text style={[styles.name, isLight ? styles.nameLight : null]}>ÉLECTRO ASSIST 24H</Text>
+        <Text style={[styles.name, isLight ? styles.nameLight : null]}>ESAssist</Text>
         {compact ? null : (
           <Text style={[styles.tagline, isLight ? styles.taglineLight : null]}>
-            Électricité vérifiée · Bénin
+            Électricité vérifiée · 24h/24
           </Text>
         )}
       </View>
@@ -40,10 +47,18 @@ function createStyles(colors: ThemeColors) {
     mark: {
       width: 40,
       height: 40,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: radii.sm,
+      borderRadius: 10,
+      overflow: 'hidden',
       backgroundColor: '#06245C',
+    },
+    markCompact: {
+      width: 32,
+      height: 32,
+      borderRadius: 8,
+    },
+    logoImage: {
+      width: '100%',
+      height: '100%',
     },
     name: {
       fontFamily: fonts.headingBold,

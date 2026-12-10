@@ -1,55 +1,73 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import {
   ArrowLeft,
-  Check,
-  KeyRound,
+  BadgeCheck,
+  Headphones,
   MessageCircle,
   MessageSquare,
   ShieldCheck,
-  Smartphone,
+  Store,
+  Truck,
+  X,
+  Zap,
 } from 'lucide-react-native'
 import { useState } from 'react'
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
+import Svg, { Rect } from 'react-native-svg'
 import { ActionButton } from '../components/ActionButton'
-import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
-import { FormField } from '../components/FormField'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import { requestOtp } from '../features/session/session-api'
 import type { OtpChannel } from '../features/session/session-api'
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider'
-import { fonts, fontSize, lineHeight, minTouchTarget, radii, spacing } from '../theme/tokens'
+import { fonts, fontSize, lineHeight, minTouchTarget, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
 import type { RootStackParamList } from '../navigation/types'
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Connexion'>
+type AuthRole = 'CLIENT' | 'ELECTRICIAN' | 'MERCHANT' | 'COURIER'
+type ClientMode = 'login' | 'register'
 
-const CHANNELS: { value: OtpChannel; label: string }[] = [
-  { value: 'WHATSAPP', label: 'WhatsApp' },
-  { value: 'SMS', label: 'SMS' },
+const ROLES: {
+  id: AuthRole
+  label: string
+  icon: typeof Zap
+  requiresCert: boolean
+}[] = [
+  { id: 'CLIENT', label: 'Client', icon: Zap, requiresCert: false },
+  { id: 'ELECTRICIAN', label: 'Électricien', icon: ShieldCheck, requiresCert: true },
+  { id: 'MERCHANT', label: 'Boutique', icon: Store, requiresCert: true },
+  { id: 'COURIER', label: 'Livreur', icon: Truck, requiresCert: true },
+]
+
+const CHANNELS: { value: OtpChannel; label: string; hint: string }[] = [
+  { value: 'WHATSAPP', label: 'WhatsApp', hint: 'Recommandé · réception instantanée' },
+  { value: 'SMS', label: 'SMS', hint: 'Envoi par message texte classique' },
 ]
 
 function normalizePhone(raw: string): string {
   const compact = raw.replace(/[\s.\-()]/g, '')
 
+  if (compact.startsWith('+229')) return compact
   if (compact.startsWith('00229')) return `+229${compact.slice(5)}`
   if (/^01\d{8}$/.test(compact)) return `+229${compact}`
-  return compact
+  return `+229${compact}`
 }
 
 function isBeninPhone(value: string): boolean {
-  // Bénin : 10 chiffres commençant par 01, précédés de l'indicatif +229.
   return /^\+22901\d{8}$/.test(value)
 }
 
@@ -58,30 +76,58 @@ function errorMessage(error: unknown): string {
   return 'Une erreur inattendue est survenue. Réessayez dans un instant.'
 }
 
+function BeninFlag() {
+  return (
+    <Svg width={24} height={16} viewBox="0 0 24 16" fill="none" aria-hidden>
+      <Rect x={0} y={0} width={9} height={16} rx={2} fill="#008751" />
+      <Rect x={8} y={0} width={16} height={8} fill="#FCD116" />
+      <Rect x={8} y={8} width={16} height={8} fill="#E8112D" />
+    </Svg>
+  )
+}
+
 export function PhoneScreen({ navigation }: Props) {
   const { colors } = useTheme()
   const styles = useThemedStyles(createStyles)
 
-  const [phone, setPhone] = useState('')
-  const [channel, setChannel] = useState<OtpChannel>('WHATSAPP')
-  const [pending, setPending] = useState(false)
+  const [role, setRole] = useState<AuthRole>('CLIENT')
+  const [clientMode, setClientMode] = useState<ClientMode>('login')
+  const [certCode, setCertCode] = useState('')
+  const [supportHint, setSupportHint] = useState(false)
+
+  const [phoneInput, setPhoneInput] = useState('')
+  const [focused, setFocused] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [pendingChannel, setPendingChannel] = useState<OtpChannel | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleSubmit() {
-    setError(null)
+  const activeRole = ROLES.find((r) => r.id === role) ?? ROLES[0]
 
-    const normalized = normalizePhone(phone)
-    if (!isBeninPhone(normalized)) {
+  function handleNext() {
+    setError(null)
+    if (activeRole.requiresCert && certCode.trim().length < 4) {
       setError(
-        'Saisissez un numéro béninois à 10 chiffres commençant par 01, par exemple +229 01 97 00 00 00.',
+        'Saisissez votre code de certification délivré par le service client ESAssist (ex: ESA-PRO-2026).',
       )
       return
     }
+    const normalized = normalizePhone(phoneInput)
+    if (!isBeninPhone(normalized)) {
+      setError('Saisissez un numéro béninois à 10 chiffres commençant par 01 (ex: 01 97 00 00 00).')
+      return
+    }
+    setSheetOpen(true)
+  }
 
-    setPending(true)
+  async function handleSelectChannel(channel: OtpChannel) {
+    if (pendingChannel) return
+    setError(null)
+
+    const normalized = normalizePhone(phoneInput)
+    setPendingChannel(channel)
     try {
       const result = await requestOtp(normalized, channel)
-      setPhone(normalized)
+      setSheetOpen(false)
       navigation.navigate('Verification', {
         phone: normalized,
         channel,
@@ -89,9 +135,10 @@ export function PhoneScreen({ navigation }: Props) {
         expiresInSeconds: result.expiresInSeconds ?? 300,
       })
     } catch (cause) {
+      setSheetOpen(false)
       setError(errorMessage(cause))
     } finally {
-      setPending(false)
+      setPendingChannel(null)
     }
   }
 
@@ -104,17 +151,11 @@ export function PhoneScreen({ navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Retour à l’accueil"
           onPress={() => navigation.goBack()}
-          hitSlop={8}
+          hitSlop={10}
           style={styles.backButton}
         >
-          <ArrowLeft size={20} color={colors.text2} aria-hidden />
-          <Text style={styles.backLabel}>Retour</Text>
+          <ArrowLeft size={22} color={colors.text} aria-hidden />
         </Pressable>
-
-        <View style={styles.headerRight}>
-          <Brand compact />
-          <ThemeButton />
-        </View>
       </View>
 
       <KeyboardAvoidingView
@@ -122,105 +163,264 @@ export function PhoneScreen({ navigation }: Props) {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={styles.body}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          bounces={false}
         >
-          <View style={styles.stepBadge}>
-            <Text style={styles.stepBadgeText}>Étape 1 · C-01</Text>
+          <View style={styles.topContent}>
+            <View style={styles.roleRow}>
+              {ROLES.map(({ id, label, icon: Icon }) => {
+                const active = role === id
+                return (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => {
+                      setRole(id)
+                      setError(null)
+                      setSupportHint(false)
+                    }}
+                    style={[styles.roleChip, active ? styles.roleChipActive : null]}
+                  >
+                    <Icon
+                      size={15}
+                      color={active ? colors.white : colors.text2}
+                      aria-hidden
+                    />
+                    <Text style={[styles.roleChipText, active ? styles.roleChipTextActive : null]}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
+
+            {role === 'CLIENT' ? (
+              <View style={styles.modeSwitch}>
+                <Pressable
+                  onPress={() => setClientMode('login')}
+                  style={[styles.modeBtn, clientMode === 'login' ? styles.modeBtnActive : null]}
+                >
+                  <Text
+                    style={[
+                      styles.modeBtnText,
+                      clientMode === 'login' ? styles.modeBtnTextActive : null,
+                    ]}
+                  >
+                    Se connecter
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setClientMode('register')}
+                  style={[styles.modeBtn, clientMode === 'register' ? styles.modeBtnActive : null]}
+                >
+                  <Text
+                    style={[
+                      styles.modeBtnText,
+                      clientMode === 'register' ? styles.modeBtnTextActive : null,
+                    ]}
+                  >
+                    S’inscrire
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <Text style={styles.title}>
+              {role === 'CLIENT'
+                ? clientMode === 'login'
+                  ? 'Connexion client'
+                  : 'Créer un compte client'
+                : `Accès ${activeRole.label}`}
+            </Text>
+            <Text style={styles.subtitle}>
+              {activeRole.requiresCert
+                ? 'Saisissez la certification délivrée par le service client ESAssist puis votre numéro.'
+                : 'Nous vous enverrons un code pour vérifier votre numéro.'}
+            </Text>
+
+            {activeRole.requiresCert ? (
+              <View style={styles.certCard}>
+                <Text style={styles.certLabel}>Code de certification ESAssist</Text>
+                <TextInput
+                  value={certCode}
+                  onChangeText={(value) => {
+                    setCertCode(value)
+                    if (error) setError(null)
+                  }}
+                  placeholder="Ex : ESA-PRO-2026-041"
+                  placeholderTextColor={colors.text3}
+                  autoCapitalize="characters"
+                  style={styles.certInput}
+                />
+                <Pressable
+                  onPress={() => setSupportHint((v) => !v)}
+                  style={styles.supportLink}
+                >
+                  <Headphones size={15} color={colors.primary500} aria-hidden />
+                  <Text style={styles.supportLinkText}>
+                    Pas encore certifié ? Contacter le service client
+                  </Text>
+                </Pressable>
+                {supportHint ? (
+                  <View style={styles.supportInfo}>
+                    <BadgeCheck size={15} color={colors.primary500} aria-hidden />
+                    <Text style={styles.supportInfoText}>
+                      Service client ESAssist : +229 01 97 00 00 00 (WhatsApp & appel) pour obtenir
+                      votre certification avant validation administrateur.
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+
+            <View
+              style={[
+                styles.phoneBox,
+                focused ? styles.phoneBoxFocused : null,
+                error ? styles.phoneBoxError : null,
+              ]}
+            >
+              <View style={styles.countryBadge}>
+                <BeninFlag />
+                <Text style={styles.prefix}>+229</Text>
+              </View>
+
+              <View style={styles.divider} />
+
+              <TextInput
+                value={phoneInput}
+                onChangeText={(value) => {
+                  setPhoneInput(value)
+                  if (error) setError(null)
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                placeholder="01 97 00 00 00"
+                placeholderTextColor={colors.text3}
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                maxLength={18}
+                returnKeyType="done"
+                onSubmitEditing={handleNext}
+                style={styles.input}
+                accessibilityLabel="Numéro de téléphone"
+              />
+
+              {phoneInput.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Effacer le numéro"
+                  onPress={() => {
+                    setPhoneInput('')
+                    setError(null)
+                  }}
+                  hitSlop={8}
+                  style={styles.clearBtn}
+                >
+                  <X size={14} color={colors.surface} aria-hidden />
+                </Pressable>
+              ) : null}
+            </View>
+
+            {error ? (
+              <View style={styles.errorWrap}>
+                <FormAlert tone="error" message={error} />
+              </View>
+            ) : null}
           </View>
 
-          <Text style={styles.title}>Se connecter</Text>
-          <Text style={styles.lead}>
-            Un code à 6 chiffres confirme votre numéro. Aucun mot de passe n’est demandé au client.
-          </Text>
-
-          {error ? <FormAlert tone="error" message={error} /> : null}
-
-          <View style={styles.form}>
-            <FormField
-              label="Numéro de téléphone"
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="+229 01 97 00 00 00"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-              maxLength={20}
-              hint="10 chiffres commençant par 01, indicatif +229 inclus. Le numéro complet n’apparaît jamais dans les journaux."
-              onSubmitEditing={() => void handleSubmit()}
-              returnKeyType="send"
+          <View style={styles.bottomBar}>
+            <ActionButton
+              label="Suivant"
+              onPress={handleNext}
+              disabled={phoneInput.trim().length < 8}
+              accessibilityHint="Choisir le mode d’envoi du code de vérification"
             />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-            <View style={styles.channel}>
-              <Text style={styles.label}>Canal d’envoi du code</Text>
-              <View style={styles.channelRow}>
-                {CHANNELS.map(({ value, label }) => {
-                  const selected = channel === value
-                  const Icon = value === 'WHATSAPP' ? MessageCircle : MessageSquare
+      <Modal
+        visible={sheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => {
+          if (!pendingChannel) setSheetOpen(false)
+        }}
+      >
+        <View style={styles.modalBackdrop}>
+          <Pressable
+            style={styles.modalDismissArea}
+            onPress={() => {
+              if (!pendingChannel) setSheetOpen(false)
+            }}
+          />
 
-                  return (
-                    <Pressable
-                      key={value}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
-                      accessibilityLabel={label}
-                      onPress={() => setChannel(value)}
-                      style={({ pressed }) => [
-                        styles.channelOption,
-                        selected ? styles.channelOptionActive : null,
-                        pressed ? styles.channelOptionPressed : null,
+          <View style={styles.sheet}>
+            <View style={styles.sheetTopRow}>
+              <View style={styles.sheetHandle} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fermer"
+                onPress={() => {
+                  if (!pendingChannel) setSheetOpen(false)
+                }}
+                hitSlop={10}
+                style={styles.sheetCloseBtn}
+              >
+                <X size={18} color={colors.text} aria-hidden />
+              </Pressable>
+            </View>
+
+            <Text style={styles.sheetTitle}>Comment souhaitez-vous recevoir le code ?</Text>
+
+            <View style={styles.sheetOptions}>
+              {CHANNELS.map(({ value, label, hint }) => {
+                const Icon = value === 'WHATSAPP' ? MessageCircle : MessageSquare
+                const isLoading = pendingChannel === value
+                return (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Recevoir par ${label}`}
+                    disabled={pendingChannel !== null}
+                    onPress={() => void handleSelectChannel(value)}
+                    style={({ pressed }) => [
+                      styles.sheetOption,
+                      pressed ? styles.sheetOptionPressed : null,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.sheetIconWrap,
+                        value === 'WHATSAPP' ? styles.sheetIconSuccess : styles.sheetIconNeutral,
                       ]}
                     >
                       <Icon
                         size={20}
-                        color={selected ? colors.primaryInk : colors.text2}
+                        color={value === 'WHATSAPP' ? colors.success : colors.text}
                         aria-hidden
                       />
-                      <Text
-                        style={[
-                          styles.channelLabel,
-                          selected ? styles.channelLabelActive : null,
-                        ]}
-                      >
-                        {label}
-                      </Text>
-                      {selected ? <Check size={20} color={colors.primaryInk} aria-hidden /> : null}
-                    </Pressable>
-                  )
-                })}
-              </View>
-              <Text style={styles.hint}>
-                WhatsApp est proposé par défaut. Le SMS reste disponible si WhatsApp n’est pas
-                installé sur le téléphone.
-              </Text>
-            </View>
+                    </View>
 
-            <ActionButton
-              label={pending ? 'Envoi en cours…' : 'Recevoir le code'}
-              onPress={() => void handleSubmit()}
-              loading={pending}
-              icon={<Smartphone size={20} color={colors.ink900} aria-hidden />}
-            />
-          </View>
+                    <View style={styles.sheetOptionBody}>
+                      <Text style={styles.sheetOptionTitle}>{label}</Text>
+                      <Text style={styles.sheetOptionHint}>{hint}</Text>
+                    </View>
 
-          <View style={styles.facts}>
-            <View style={styles.fact}>
-              <ShieldCheck size={20} color={colors.text2} aria-hidden />
-              <Text style={styles.factText}>
-                Session courte, renouvellement par stockage sécurisé sur l’appareil.
-              </Text>
-            </View>
-            <View style={styles.fact}>
-              <KeyRound size={20} color={colors.text2} aria-hidden />
-              <Text style={styles.factText}>
-                Trois tentatives par code, sans révéler si un compte existe.
-              </Text>
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color={colors.primary500} />
+                    ) : null}
+                  </Pressable>
+                )
+              })}
             </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }
@@ -229,7 +429,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     root: {
       flex: 1,
-      backgroundColor: colors.canvas,
+      backgroundColor: colors.surface,
     },
     flex: {
       flex: 1,
@@ -238,134 +438,285 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: spacing.sm,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: colors.rule,
-    },
-    headerRight: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
     },
     backButton: {
+      width: minTouchTarget,
+      height: minTouchTarget,
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+    },
+    body: {
+      flexGrow: 1,
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.xs,
+      paddingBottom: spacing.lg,
+    },
+    topContent: {
+      gap: spacing.sm,
+    },
+    roleRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+      marginBottom: spacing.xs,
+    },
+    roleChip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      minHeight: minTouchTarget,
-      minWidth: minTouchTarget,
-    },
-    backLabel: {
-      fontFamily: fonts.bodyMedium,
-      fontSize: fontSize.caption,
-      color: colors.text2,
-    },
-    scroll: {
-      paddingHorizontal: spacing.lg,
-      paddingTop: spacing.xl,
-      paddingBottom: spacing.xxxl,
-    },
-    stepBadge: {
-      alignSelf: 'flex-start',
-      paddingHorizontal: spacing.md,
-      paddingVertical: 4,
-      borderRadius: radii.pill,
-      backgroundColor: colors.primary100,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 10,
+      backgroundColor: colors.surface2,
       borderWidth: 1,
+      borderColor: colors.border,
+    },
+    roleChipActive: {
+      backgroundColor: colors.primary500,
       borderColor: colors.primary500,
     },
-    stepBadgeText: {
+    roleChipText: {
       fontFamily: fonts.bodySemiBold,
-      fontSize: fontSize.caption,
-      lineHeight: lineHeight.caption,
-      letterSpacing: 0.4,
-      textTransform: 'uppercase',
-      color: colors.primaryInk,
+      fontSize: 13,
+      color: colors.text,
+    },
+    roleChipTextActive: {
+      color: colors.white,
+    },
+    modeSwitch: {
+      flexDirection: 'row',
+      alignSelf: 'flex-start',
+      padding: 3,
+      borderRadius: 10,
+      backgroundColor: colors.surface2,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    modeBtn: {
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    modeBtnActive: {
+      backgroundColor: colors.surface,
+    },
+    modeBtnText: {
+      fontFamily: fonts.bodySemiBold,
+      fontSize: 13,
+      color: colors.text2,
+    },
+    modeBtnTextActive: {
+      color: colors.primary500,
     },
     title: {
-      marginTop: spacing.base,
+      marginTop: spacing.xs,
       fontFamily: fonts.headingBold,
-      fontSize: fontSize.display,
-      lineHeight: lineHeight.display,
+      fontSize: 25,
+      lineHeight: 32,
       letterSpacing: -0.4,
       color: colors.text,
     },
-    lead: {
-      marginTop: spacing.sm,
+    subtitle: {
       fontFamily: fonts.body,
       fontSize: fontSize.text,
       lineHeight: lineHeight.text,
       color: colors.text2,
+      marginBottom: spacing.sm,
     },
-    form: {
-      marginTop: spacing.xl,
-      gap: spacing.lg,
+    certCard: {
+      padding: spacing.base,
+      borderRadius: 14,
+      backgroundColor: colors.canvas,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.sm,
+      marginBottom: spacing.xs,
     },
-    label: {
+    certLabel: {
       fontFamily: fonts.bodySemiBold,
-      fontSize: fontSize.text,
-      lineHeight: lineHeight.text,
+      fontSize: 13,
       color: colors.text,
     },
-    channel: {
-      gap: spacing.sm,
-    },
-    channelRow: {
-      flexDirection: 'row',
-      gap: spacing.sm,
-    },
-    channelOption: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      minHeight: minTouchTarget,
-      paddingHorizontal: spacing.base,
-      paddingVertical: spacing.sm,
-      borderRadius: radii.sm,
+    certInput: {
+      minHeight: 46,
+      paddingHorizontal: spacing.md,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
-    },
-    channelOptionActive: {
-      borderColor: colors.primary600,
-      backgroundColor: colors.primary100,
-    },
-    channelOptionPressed: {
-      opacity: 0.9,
-      transform: [{ scale: 0.97 }],
-    },
-    channelLabel: {
-      flex: 1,
       fontFamily: fonts.bodyMedium,
-      fontSize: fontSize.text,
-      color: colors.text2,
-    },
-    channelLabelActive: {
+      fontSize: 15,
       color: colors.text,
+    },
+    supportLink: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    supportLinkText: {
       fontFamily: fonts.bodySemiBold,
+      fontSize: 13,
+      color: colors.primary500,
     },
-    hint: {
-      fontFamily: fonts.body,
-      fontSize: fontSize.caption,
-      lineHeight: lineHeight.caption,
-      color: colors.text3,
-    },
-    facts: {
-      marginTop: spacing.xl,
-      gap: spacing.sm,
-    },
-    fact: {
+    supportInfo: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: spacing.sm,
+      gap: 8,
+      padding: spacing.sm,
+      borderRadius: 10,
+      backgroundColor: colors.infoBg,
     },
-    factText: {
+    supportInfoText: {
       flex: 1,
       fontFamily: fonts.body,
-      fontSize: fontSize.caption,
-      lineHeight: lineHeight.caption,
+      fontSize: 12,
+      lineHeight: 17,
+      color: colors.text,
+    },
+    phoneBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 56,
+      paddingHorizontal: spacing.base,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.surface,
+      gap: spacing.md,
+    },
+    phoneBoxFocused: {
+      borderColor: colors.text,
+    },
+    phoneBoxError: {
+      borderColor: colors.danger,
+    },
+    countryBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    prefix: {
+      fontFamily: fonts.bodySemiBold,
+      fontSize: fontSize.text,
+      color: colors.text,
+    },
+    divider: {
+      width: 1,
+      height: 22,
+      backgroundColor: colors.rule,
+    },
+    input: {
+      flex: 1,
+      fontFamily: fonts.bodyMedium,
+      fontSize: 17,
+      color: colors.text,
+      paddingVertical: spacing.sm,
+    },
+    clearBtn: {
+      width: 22,
+      height: 22,
+      borderRadius: 999,
+      backgroundColor: colors.borderStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    errorWrap: {
+      marginTop: spacing.sm,
+    },
+    bottomBar: {
+      paddingTop: spacing.base,
+    },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: 'flex-end',
+    },
+    modalDismissArea: {
+      flex: 1,
+    },
+    sheet: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xxl,
+    },
+    sheetTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      position: 'relative',
+      minHeight: 36,
+      marginBottom: spacing.sm,
+    },
+    sheetHandle: {
+      width: 40,
+      height: 4,
+      borderRadius: 999,
+      backgroundColor: colors.borderStrong,
+    },
+    sheetCloseBtn: {
+      position: 'absolute',
+      right: 0,
+      width: 36,
+      height: 36,
+      borderRadius: 999,
+      backgroundColor: colors.surface2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    sheetTitle: {
+      fontFamily: fonts.headingBold,
+      fontSize: 22,
+      lineHeight: 28,
+      letterSpacing: -0.3,
+      color: colors.text,
+      marginBottom: spacing.lg,
+    },
+    sheetOptions: {
+      gap: spacing.xs,
+    },
+    sheetOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.base,
+      minHeight: 60,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.sm,
+      borderRadius: 14,
+    },
+    sheetOptionPressed: {
+      backgroundColor: colors.surface2,
+    },
+    sheetIconWrap: {
+      width: 40,
+      height: 40,
+      borderRadius: 999,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    sheetIconSuccess: {
+      backgroundColor: colors.successBg,
+    },
+    sheetIconNeutral: {
+      backgroundColor: colors.surface2,
+    },
+    sheetOptionBody: {
+      flex: 1,
+      gap: 2,
+    },
+    sheetOptionTitle: {
+      fontFamily: fonts.bodySemiBold,
+      fontSize: 16,
+      color: colors.text,
+    },
+    sheetOptionHint: {
+      fontFamily: fonts.body,
+      fontSize: 13,
       color: colors.text2,
     },
   })

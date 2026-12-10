@@ -17,7 +17,6 @@ import { StatusBar } from 'expo-status-bar'
 import { ActionButton } from '../components/ActionButton'
 import { FormAlert } from '../components/FormAlert'
 import { FormField } from '../components/FormField'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import {
   getProfessionalProfile,
@@ -153,7 +152,7 @@ export function ProfilProScreen({ navigation }: Props) {
           <ArrowLeft size={22} color={colors.text} aria-hidden />
         </Pressable>
         <Text style={styles.headerTitle}>Profil pro</Text>
-        <ThemeButton />
+        <View style={{ width: 44 }} />
       </View>
 
       {loading ? (

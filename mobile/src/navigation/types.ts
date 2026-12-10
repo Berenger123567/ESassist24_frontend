@@ -14,4 +14,24 @@ export type RootStackParamList = {
   Dossier: undefined
   ProfilPro: undefined
   Documents: undefined
+  Demandes: undefined
+  NouvelleDemande: undefined
+  DetailDemande: { id: string }
+  Professionnels: undefined
+  FicheProfessionnel: { id: string }
+  TableauDeBordPro: undefined
+  DemandesPro: undefined
+  Missions: undefined
+  DetailMission: { id: string }
+  PaiementMission: { missionId: string }
+  DetailPaiement: { id: string }
+  Comptabilite: undefined
+  Abonnements: undefined
+  AvisMission: { missionId: string }
+  Reclamations: undefined
+  GarantieMission: { missionId: string }
+  Recours: undefined
+  Notifications: undefined
+  Juridique: undefined
+  Donnees: undefined
 }

@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { Brand } from '../components/Brand'
 import { FormAlert } from '../components/FormAlert'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import { getProfessionalProfile, listDocuments } from '../features/session/session-api'
 import type { DocumentDto, ProfessionalProfile } from '../features/session/session-api'
@@ -94,7 +93,6 @@ export function DossierScreen({ navigation }: Props) {
 
       <View style={styles.header}>
         <Brand compact />
-        <ThemeButton />
       </View>
 
       <ScrollView

@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import { ActionButton } from '../components/ActionButton'
 import { FormAlert } from '../components/FormAlert'
-import { ThemeButton } from '../components/ThemeButton'
 import { ApiError } from '../lib/api/client'
 import {
   getDocumentUploadUrl,
@@ -162,7 +161,7 @@ export function DocumentsScreen({ navigation }: Props) {
           <ArrowLeft size={22} color={colors.text} aria-hidden />
         </Pressable>
         <Text style={styles.headerTitle}>Pièces justificatives</Text>
-        <ThemeButton />
+        <View style={{ width: 44 }} />
       </View>
 
       <ScrollView

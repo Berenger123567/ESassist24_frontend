@@ -1,7 +1,6 @@
 import { ArrowLeft } from 'lucide-react-native'
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { ThemeButton } from './ThemeButton'
 import { useThemedStyles } from '../theme/ThemeProvider'
 import { fonts, fontSize, lineHeight, minTouchTarget, spacing } from '../theme/tokens'
 import type { ThemeColors } from '../theme/tokens'
@@ -39,10 +38,7 @@ export function ScreenHeader({ title, eyebrow, onBack, action }: ScreenHeaderPro
         </Text>
       </View>
 
-      <View style={styles.right}>
-        {action}
-        <ThemeButton />
-      </View>
+      {action ? <View style={styles.right}>{action}</View> : null}
     </View>
   )
 }
